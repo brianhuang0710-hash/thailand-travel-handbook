@@ -41,6 +41,9 @@ footer{padding:13px 0 22px}
 }
 .sync-issue{margin:0 0 10px;padding:7px 10px;border-left:3px solid #89501b;color:#784315;font-size:.88rem}.sync-issue:empty{display:none}.toggle input:disabled:not(:checked){border-color:#b1b9ab;background:#f4f2e8}
 .toggle input:disabled{pointer-events:none}.toggle:has(input:disabled){cursor:pointer}
+
+.packing-date{flex:0 0 auto;padding-inline:12px}.packing-header{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-bottom:14px}.packing-header h2{font:700 clamp(1.7rem,5.5vw,2.7rem)/1.2 var(--serif);margin:0}.packing-header p{color:var(--green);font-weight:700;font-variant-numeric:tabular-nums;margin:0}.packing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.packing-group{border:1px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden}.packing-group h3{margin:0;padding:9px 13px;background:#eeeee3;color:var(--green);font-size:.92rem}.packing-group ul{list-style:none;margin:0;padding:0 12px}.packing-group li{display:flex;align-items:center;gap:6px;min-height:44px}.packing-group li+li{border-top:1px solid var(--line)}.packing-group label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;padding:5px 0}.packing-group input{accent-color:var(--green);width:19px;height:19px;flex:none;margin:0}.packing-group input:checked+span{color:var(--muted)}.packing-group a{flex:none;color:var(--green);font-size:.79rem;padding-block:8px}.packing-local{font-size:.85rem;margin:13px 0;color:var(--muted)}.packing-next{min-height:44px;border:0;border-radius:8px;color:var(--card);background:var(--green);padding:0 15px;font-weight:700}
+@media(max-width:650px){.packing-grid{grid-template-columns:minmax(0,1fr);gap:9px}.packing-group h3{padding-block:7px}.packing-header{margin-bottom:10px}}
 </style>
 </head>
 <body>
@@ -52,15 +55,67 @@ footer{padding:13px 0 22px}
    <p class="route">清邁 <b aria-hidden="true">→</b> 曼谷 <b aria-hidden="true">↔</b> 大城</p>
   </div>
   <div class="progress-box">
-   <p><label for="progress">全程進度</label> <strong id="progress-text" aria-live="polite"></strong></p>
+   <p><label for="progress">行程進度</label> <strong id="progress-text" aria-live="polite"></strong></p>
    <progress id="progress" value="0"></progress>
   </div>
  </div>
 </header>
-<div class="calendar"><nav class="wrap" id="calendar" aria-label="選擇行程日期"></nav></div>
+<div class="calendar"><nav class="wrap" id="calendar" aria-label="行前清單與行程日期"><button type="button" class="date packing-date" id="packing-tab" aria-current="page">行前清單</button></nav></div>
 <main class="wrap">
  <noscript><p class="warning">請用瀏覽器開啟網頁並啟用 JavaScript，以查看行程與勾選完成。</p></noscript>
 
+ <section id="packing" aria-labelledby="packing-title">
+  <div class="packing-header">
+   <h2 id="packing-title" tabindex="-1">出國物品檢查清單</h2>
+   <p id="packing-count" aria-live="polite"></p>
+  </div>
+  <p id="packing-warning" class="sync-issue" role="status" hidden>這個瀏覽器無法儲存打包進度。</p>
+  <div class="packing-grid">
+   <section class="packing-group">
+    <h3>證件與訂單</h3>
+    <ul>
+     <li><label><input type="checkbox" data-packing="passport"><span>護照</span></label></li>
+     <li><label><input type="checkbox" data-packing="flight"><span>來回機票</span></label></li>
+     <li><label><input type="checkbox" data-packing="tdac"><span>泰國入境卡 TDAC 確認頁</span></label><a href="https://tdac.immigration.go.th/arrival-card/" target="_blank" rel="noopener">官方填寫 ↗</a></li>
+     <li><label><input type="checkbox" data-packing="stays"><span>住宿確認單與地址</span></label></li>
+     <li><label><input type="checkbox" data-packing="bookings"><span>臥鋪、大象營和一日遊訂單</span></label></li>
+     <li><label><input type="checkbox" data-packing="insurance"><span>旅遊保險資料</span></label></li>
+    </ul>
+   </section>
+   <section class="packing-group">
+    <h3>錢包與網路</h3>
+    <ul>
+     <li><label><input type="checkbox" data-packing="cash"><span>泰銖現金</span></label></li>
+     <li><label><input type="checkbox" data-packing="cards"><span>信用卡與備用付款方式</span></label></li>
+     <li><label><input type="checkbox" data-packing="mobile"><span>手機與 eSIM／SIM 卡</span></label></li>
+     <li><label><input type="checkbox" data-packing="charging"><span>充電器、充電線與轉接頭</span></label></li>
+     <li><label><input type="checkbox" data-packing="battery"><span>行動電源</span></label></li>
+    </ul>
+   </section>
+   <section class="packing-group">
+    <h3>衣物與鞋子</h3>
+    <ul>
+     <li><label><input type="checkbox" data-packing="clothes"><span>換洗衣物與內衣襪</span></label></li>
+     <li><label><input type="checkbox" data-packing="jacket"><span>薄外套</span></label></li>
+     <li><label><input type="checkbox" data-packing="temple"><span>可遮肩、遮膝的衣物</span></label></li>
+     <li><label><input type="checkbox" data-packing="shoes"><span>好走的鞋與備用拖鞋</span></label></li>
+     <li><label><input type="checkbox" data-packing="water"><span>玩水換洗衣物與防水袋</span></label></li>
+    </ul>
+   </section>
+   <section class="packing-group">
+    <h3>隨身用品</h3>
+    <ul>
+     <li><label><input type="checkbox" data-packing="meds"><span>個人用藥</span></label></li>
+     <li><label><input type="checkbox" data-packing="outdoor"><span>防曬與防蚊用品</span></label></li>
+     <li><label><input type="checkbox" data-packing="toiletries"><span>盥洗用品</span></label></li>
+     <li><label><input type="checkbox" data-packing="umbrella"><span>摺疊傘或雨衣</span></label></li>
+    </ul>
+   </section>
+  </div>
+  <p class="packing-local">打包進度儲存在這個瀏覽器。</p>
+  <button type="button" class="packing-next" id="packing-next">看第一天行程 →</button>
+ </section>
+ <section id="itinerary" aria-labelledby="day-title" hidden>
  <div class="day-header">
   <div>
    <h2 id="day-title" tabindex="-1"></h2>
@@ -91,6 +146,7 @@ footer{padding:13px 0 22px}
   <button type="button" id="prev">← 前一天</button>
   <button type="button" id="next">後一天 →</button>
  </div>
+ </section>
 </main>
 <footer><div class="wrap">
  <p>時間以泰國當地為準。</p>
@@ -137,7 +193,7 @@ function useSnapshot(snapshot) {
   days = snapshot;
   allItems = days.flatMap(day => day.items);
   completed = Object.fromEntries(allItems.map(item => [item.id, item.done]));
-  selectDay(selected, false, false);
+  selectDay(selected, false, false, false);
   for (const id of openIds) {
     const details = nodes.get(id)?.querySelector('details');
     if (details) details.open = true;
@@ -304,6 +360,50 @@ function eventRow(item) {
   return row;
 }
 
+
+const packingButton = get('packing-tab');
+const packingInputs = [...document.querySelectorAll('[data-packing]')];
+const packingKey = 'thailand-2026-dec-handbook:packing:v1';
+const packed = new Set();
+try {
+  const previous = JSON.parse(localStorage.getItem(packingKey) || '[]');
+  if (Array.isArray(previous)) {
+    for (const input of packingInputs) {
+      if (previous.includes(input.dataset.packing)) packed.add(input.dataset.packing);
+    }
+  }
+} catch {
+  get('packing-warning').hidden = false;
+}
+function updatePackingCount() {
+  get('packing-count').textContent = '已備妥 ' + packed.size + ' / ' + packingInputs.length;
+}
+for (const input of packingInputs) {
+  const key = input.dataset.packing;
+  input.checked = packed.has(key);
+  input.addEventListener('change', () => {
+    if (input.checked) packed.add(key);
+    else packed.delete(key);
+    updatePackingCount();
+    try {
+      localStorage.setItem(packingKey, JSON.stringify([...packed]));
+    } catch {
+      get('packing-warning').hidden = false;
+    }
+  });
+}
+updatePackingCount();
+
+function showPacking(focusHeading = false) {
+  get('packing').hidden = false;
+  get('itinerary').hidden = true;
+  packingButton.setAttribute('aria-current', 'page');
+  for (const button of dateButtons) button.removeAttribute('aria-current');
+  if (focusHeading) get('packing-title').focus({preventScroll:true});
+  packingButton.scrollIntoView({block:'nearest', inline:'nearest'});
+  window.scrollTo(0,0);
+}
+
 const dateButtons = days.map((day, index) => {
   const button = element('button', 'date', dateLabel(day));
   button.type = 'button';
@@ -313,19 +413,24 @@ const dateButtons = days.map((day, index) => {
   return button;
 });
 
-function selectDay(index, focusHeading, scroll = true) {
+function selectDay(index, focusHeading, scroll = true, show = true) {
   if (index < 0 || index >= days.length) return;
   selected = index;
   const day = days[selected];
-  dateButtons.forEach((button, number) => {
-    if (number === selected) button.setAttribute('aria-current', 'date');
-    else button.removeAttribute('aria-current');
-  });
+  if (show) {
+    get('packing').hidden = true;
+    get('itinerary').hidden = false;
+    packingButton.removeAttribute('aria-current');
+    dateButtons.forEach((button, number) => {
+      if (number === selected) button.setAttribute('aria-current', 'date');
+      else button.removeAttribute('aria-current');
+    });
+  }
   get('day-title').textContent = dateLabel(day) + ' 週' + day.weekday + '・' + [...new Set(day.items.map(item => item.city).filter(Boolean))].join('／');
   get('stay').textContent = day.stay ? '住宿 · ' + day.stay : '';
   nodes.clear();
   get('appointments').replaceChildren(...day.items.map(eventRow));
-  get('prev').disabled = selected === 0;
+  get('prev').textContent = selected === 0 ? '← 行前清單' : '← 前一天';
   get('next').disabled = selected === days.length - 1;
   updateProgress();
   applyFilter();
@@ -338,7 +443,9 @@ function selectDay(index, focusHeading, scroll = true) {
 }
 
 get('pending').addEventListener('change', applyFilter);
-get('prev').addEventListener('click', () => selectDay(selected - 1, true));
+packingButton.addEventListener('click', () => showPacking(true));
+get('packing-next').addEventListener('click', () => selectDay(0, true));
+get('prev').addEventListener('click', () => selected === 0 ? showPacking(true) : selectDay(selected - 1, true));
 get('next').addEventListener('click', () => selectDay(selected + 1, true));
 get('sync-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -371,7 +478,7 @@ get('sync-form').addEventListener('submit', async event => {
 get('sync-refresh').addEventListener('click', () => refreshHandbook(true));
 document.addEventListener('visibilitychange', () => refreshHandbook());
 window.setInterval(refreshHandbook, 30000);
-selectDay(selected, false);
+selectDay(selected, false, false, false);
 refreshHandbook();
 </script>
 </body>
