@@ -40,6 +40,7 @@ footer{padding:13px 0 22px}
  .sync-panel form{flex:1 1 100%}
 }
 .sync-issue{margin:0 0 10px;padding:7px 10px;border-left:3px solid #89501b;color:#784315;font-size:.88rem}.sync-issue:empty{display:none}.toggle input:disabled:not(:checked){border-color:#b1b9ab;background:#f4f2e8}
+.toggle input:disabled{pointer-events:none}.toggle:has(input:disabled){cursor:pointer}
 </style>
 </head>
 <body>
@@ -287,6 +288,16 @@ function eventRow(item) {
   checkbox.addEventListener('change', () => saveCompletion(item, checkbox));
   showStatus();
   label.append(checkbox);
+  label.addEventListener('click', event => {
+    if (!checkbox.disabled || busy) return;
+    event.preventDefault();
+    get('edit-panel').open = true;
+    if (editPassword) {
+      get('sync-refresh').focus();
+    } else {
+      get('edit-password').focus();
+    }
+  });
   tile.append(label);
   row.append(tile);
   nodes.set(item.id, row);
