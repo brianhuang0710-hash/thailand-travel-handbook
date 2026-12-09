@@ -45,9 +45,6 @@ footer{padding:13px 0 22px}
 .packing-date{flex:0 0 auto;padding-inline:12px}.packing-header{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-bottom:14px}.packing-header h2{font:700 clamp(1.7rem,5.5vw,2.7rem)/1.2 var(--serif);margin:0}.packing-header p{color:var(--green);font-weight:700;font-variant-numeric:tabular-nums;margin:0}.packing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.packing-group{border:1px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden}.packing-group h3{margin:0;padding:9px 13px;background:#eeeee3;color:var(--green);font-size:.92rem}.packing-group ul{list-style:none;margin:0;padding:0 12px}.packing-group li{display:flex;align-items:center;gap:6px;min-height:44px}.packing-group li+li{border-top:1px solid var(--line)}.packing-group label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;padding:5px 0}.packing-group input{accent-color:var(--green);width:19px;height:19px;flex:none;margin:0}.packing-group input:checked+span{color:var(--muted)}.packing-group a{flex:none;color:var(--green);font-size:.79rem;padding-block:8px}.packing-local{font-size:.85rem;margin:13px 0;color:var(--muted)}.packing-next{min-height:44px;border:0;border-radius:8px;color:var(--card);background:var(--green);padding:0 15px;font-weight:700}
 @media(max-width:650px){.packing-grid{grid-template-columns:minmax(0,1fr);gap:9px}.packing-group h3{padding-block:7px}.packing-header{margin-bottom:10px}}
 
-.main-menu{display:grid;width:min(100% - 2rem,1060px);grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-block:7px}
-.main-menu button{min-height:43px;border:0;border-radius:8px;font-size:.92rem;font-weight:700;background:transparent;color:var(--green);padding:3px}
-.main-menu button[aria-current]{background:var(--ink);color:var(--card)}
 .day-picker{border-bottom:1px solid var(--line)}.day-picker nav{padding-block:8px}.map-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.map-head h2{font:700 clamp(1.65rem,5.4vw,2.65rem)/1.25 var(--serif);margin:0}
 .map-head p{color:var(--muted);font-size:.83rem;margin:4px 0 0;max-width:64ch}.view-button,.map-link{color:var(--green);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:7px 10px;font-size:.83rem;font-weight:700;white-space:nowrap}
 .view-button:disabled{opacity:.45}.route-map{height:clamp(260px,42vw,460px);isolation:isolate;border-radius:12px;border:1px solid var(--line);background:#e8eadc;overflow:hidden}
@@ -72,6 +69,37 @@ footer{padding:13px 0 22px}
 @media(max-width:700px){
  .expense-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"date date" "category payer" "description description" "amount currency" "split split"}
 }
+
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.app-nav{position:fixed;z-index:8;inset:auto 0 0;background:#fffcf5;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -3px 12px #172e2910}
+.app-nav .app-nav-inner{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:min(100% - 16px,640px);padding:4px 0;overflow:visible}
+.app-nav button{border:0;background:transparent;color:var(--muted);font-size:.72rem;font-weight:650;padding:4px 2px;min-height:50px;line-height:1.15;display:grid;justify-items:center;align-content:center;gap:4px;border-radius:9px;white-space:nowrap}
+.app-nav button[aria-current]{background:#e7eddf;color:var(--ink);font-weight:780}
+.app-icon{position:relative;display:block;width:19px;height:19px;color:currentColor}
+.app-icon::before,.app-icon::after{content:"";position:absolute}
+.icon-list::before{width:9px;height:2px;right:0;top:4px;background:currentColor;box-shadow:0 5px currentColor,0 10px currentColor}.icon-list::after{top:3px;left:1px;width:4px;height:6px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
+.icon-pin::before{inset:1px 3px 3px;border:2px solid;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}.icon-pin::after{left:7px;top:5px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.icon-calendar::before{inset:2px 1px 0;border:2px solid;border-radius:4px}.icon-calendar::after{left:3px;right:3px;top:7px;height:2px;background:currentColor}
+.icon-wallet::before{inset:2px 0 1px;border:2px solid;border-radius:4px}.icon-wallet::after{right:1px;top:7px;width:7px;height:5px;background:currentColor;border-radius:2px}
+.icon-bus::before{inset:1px 1px 3px;border:2px solid;border-radius:5px 5px 3px 3px;background:linear-gradient(currentColor,currentColor) center 6px/100% 2px no-repeat}.icon-bus::after{left:4px;top:14px;width:3px;height:4px;background:currentColor;border-radius:1px;box-shadow:8px 0 currentColor}
+.day-picker{position:sticky;top:0;z-index:2;background:var(--paper)}
+.transit-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px}
+.transit-head h2{font:700 clamp(1.7rem,5.4vw,2.65rem)/1.2 var(--serif);margin:0}
+.transit-head p{margin:0;color:var(--green);font-size:.86rem;font-variant-numeric:tabular-nums}
+.transit-options{display:flex;gap:7px;margin:0 0 12px}.transit-options button,.transit-details summary,.transit-links a{min-height:42px;color:var(--green);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-weight:700;font-size:.86rem}
+.transit-options button[aria-pressed=true]{background:var(--green);color:var(--card);border-color:var(--green)}
+.transit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.transit-card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.transit-card h3{margin:0;color:var(--ink);font-size:1.05rem}.transit-card p{margin:5px 0;color:var(--muted);font-size:.88rem}
+.transit-wide{grid-column:1/-1}.transit-row{display:flex;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;align-items:baseline}
+.transit-status{display:inline-block;color:#784315;background:#f5ead7;border-radius:6px;padding:2px 6px;font-size:.75rem;white-space:nowrap}
+.transit-status.in-hours{color:var(--green);background:#e7eddf}
+.transit-links{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.transit-links a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none}
+.transit-details{margin-top:7px}.transit-details summary{min-height:42px;display:flex;align-items:center;padding-right:32px}.transit-details summary:after,.transit-details[open] summary:after{top:16px}
+.transit-details[open] .transit-options{margin:7px 0}.transit-details img{display:block;width:100%;height:auto;border-radius:7px}
+#tram-iframe{margin-top:8px;width:100%;height:min(64dvh,520px);min-height:280px;border:1px solid var(--line);border-radius:8px}
+@media(max-width:650px){.transit-grid{grid-template-columns:minmax(0,1fr)}.transit-card{padding:10px 11px}.hero-grid{gap:8px;padding-block:16px 13px}.hero h1{font-size:clamp(1.95rem,7vw,2.6rem);margin-block:4px 5px}.route{font-size:.86rem}.progress-box p{margin-bottom:3px}}
+
 </style>
 </head>
 <body>
@@ -88,11 +116,12 @@ footer{padding:13px 0 22px}
   </div>
  </div>
 </header>
-<div class="calendar"><nav class="wrap main-menu" id="main-menu" aria-label="手冊分頁">
- <button type="button" data-view="packing" aria-current="page">行前注意</button>
- <button type="button" data-view="map">地圖</button>
- <button type="button" data-view="itinerary">行程</button>
- <button type="button" data-view="expense">記帳</button>
+<div class="app-nav"><nav class="wrap app-nav-inner" id="main-menu" aria-label="手冊分頁">
+ <button type="button" data-view="packing" aria-current="page"><span class="app-icon icon-list" aria-hidden="true"></span>行前注意</button>
+ <button type="button" data-view="map"><span class="app-icon icon-pin" aria-hidden="true"></span>地圖</button>
+ <button type="button" data-view="itinerary"><span class="app-icon icon-calendar" aria-hidden="true"></span>行程</button>
+ <button type="button" data-view="transit"><span class="app-icon icon-bus" aria-hidden="true"></span>交通</button>
+ <button type="button" data-view="expense"><span class="app-icon icon-wallet" aria-hidden="true"></span>記帳</button>
 </nav></div>
 <div class="day-picker" id="day-picker" hidden><nav class="wrap" id="calendar" aria-label="選擇日期"></nav></div>
 <main class="wrap">
@@ -226,6 +255,95 @@ footer{padding:13px 0 22px}
    <p id="expense-status" role="status"></p>
   </form>
   <a class="map-link" href="https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/edit#gid=0" target="_blank" rel="noopener">查看記帳試算表 ↗</a>
+ </section>
+
+
+ <section id="transit" aria-labelledby="transit-title" hidden>
+  <div class="transit-head">
+   <h2 id="transit-title" tabindex="-1">交通資訊</h2>
+   <p>泰國時間 <time id="transit-clock"></time></p>
+  </div>
+  <div id="transit-city" class="transit-options" role="group" aria-label="交通城市">
+   <button type="button" data-city="chiang-mai" aria-pressed="true">清邁</button>
+   <button type="button" data-city="bangkok" aria-pressed="false">曼谷</button>
+  </div>
+  <div id="transit-chiang-mai" class="transit-grid">
+   <article class="transit-card transit-wide">
+    <div class="transit-row"><h3>古城電動接駁車</h3><span class="transit-status" data-hours="600,1260"></span></div>
+    <p>Lannatique・每日 10:00–21:00，經過塔佩門、瓦洛洛市場和夜市一帶。週日跳過 A5 契迪龍寺與 A6 帕辛寺。</p>
+    <div class="transit-links"><a href="https://livemap.bussing.app/map/?com_id=5&amp;lang=en&amp;line=1" target="_blank" rel="noopener">另開官方即時地圖 ↗</a><a href="https://www.thetrambylannatique.com/en/route" target="_blank" rel="noopener">業者路線資料 ↗</a></div>
+    <details id="tram-live" class="transit-details">
+     <summary>在手冊查看即時車輛</summary>
+     <iframe id="tram-iframe" title="Lannatique 官方即時車輛地圖" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </details>
+    <details id="tram-route" class="transit-details">
+     <summary>查看古城接駁路線圖</summary>
+     <div id="tram-map-days" class="transit-options" role="group" aria-label="古城路線圖日期">
+      <button type="button" data-tram-map="weekday" aria-pressed="true">週一至週六</button>
+      <button type="button" data-tram-map="sunday" aria-pressed="false">週日</button>
+     </div>
+     <a id="tram-map-link" target="_blank" rel="noopener"><img id="tram-map-image" alt="清邁古城電動接駁路線圖"></a>
+    </details>
+   </article>
+   <article class="transit-card">
+    <h3>機場公車 LINE 24</h3>
+    <p>機場航廈一樓 1 號門。左環先往夜市，右環先往寧曼區。請查當日班次。</p>
+    <div class="transit-links"><a href="https://chiangmai.airportthai.co.th/service/transportation/detail/139?lang=en" target="_blank" rel="noopener">機場公告與站點 ↗</a><a href="https://apps.apple.com/app/viabus/id1074208600" target="_blank" rel="noopener">ViaBus 查有 GPS 的車 ↗</a></div>
+   </article>
+   <article class="transit-card">
+    <h3>清邁大學紫色接駁車</h3>
+    <p>校區接駁，含 Suan Dok 與 Mae Hia。可查車輛位置和座位。</p>
+    <div class="transit-links"><a href="https://transit.scmc.cmu.ac.th/" target="_blank" rel="noopener">CMU 即時地圖 ↗</a></div>
+   </article>
+   <article class="transit-card">
+    <h3>紅色雙條車</h3>
+    <p>市區常見的共乘車。攔車後先問司機是否順路，確認價格再上車。</p>
+    <div class="transit-links"><a href="https://www.lonelyplanet.com/articles/getting-around-chiang-mai" target="_blank" rel="noopener">清邁搭乘資訊 ↗</a></div>
+   </article>
+   <article class="transit-card">
+    <h3>泰國國鐵 SRT</h3>
+    <p>清邁往曼谷的臥鋪列車可在國鐵時刻表查車次與行駛位置。</p>
+    <div class="transit-links"><a href="https://ttsview.railway.co.th/timetable_modern.php?ln=en" target="_blank" rel="noopener">SRT 時刻與列車追蹤 ↗</a></div>
+   </article>
+  </div>
+  <div id="transit-bangkok" class="transit-grid" hidden>
+   <article class="transit-card transit-wide">
+    <h3>曼谷鐵路總覽</h3>
+    <div class="transit-links"><a href="https://www.thailandtravel.or.jp/wp-content/uploads/2025/07/BangkokTrainMap2507.pdf" target="_blank" rel="noopener">鐵路全圖 PDF ↗</a><a href="https://www.viabus.co/" target="_blank" rel="noopener">ViaBus 公車與船 ↗</a></div>
+   </article>
+   <article class="transit-card">
+    <h3>BTS 空鐵</h3>
+    <p>Asok（E4）可轉 MRT Sukhumvit（BL22），Siam 可換乘 BTS 另一條綠線。首末班依車站與方向查詢。</p>
+    <div class="transit-links"><a href="https://bangkoktransit.com/" target="_blank" rel="noopener">到站查詢・第三方 ↗</a><a href="https://btsapp1.bts.co.th/website/eng/traintime-frequency/" target="_blank" rel="noopener">官方首末班 ↗</a></div>
+   </article>
+   <article class="transit-card">
+    <div class="transit-row"><h3>MRT 藍線</h3><span class="transit-status" data-hours="360,1440"></span></div>
+    <p>表定營運時段 06:00–00:00。前往中國城看 Wat Mangkon，臥佛寺一帶看 Sanam Chai。各站首末班以當日公告為準。</p>
+    <div class="transit-links"><a href="https://metro.bemplc.co.th/MRT-System-Map?lang=en" target="_blank" rel="noopener">藍線・紫線路線圖 ↗</a><a href="https://metro.bemplc.co.th/Fare-Calculation?lang=en" target="_blank" rel="noopener">官方各站首末班 ↗</a></div>
+   </article>
+   <article class="transit-card">
+    <div class="transit-row"><h3>機場快線 ARL</h3><span class="transit-status" data-hours="330,1440"></span></div>
+    <p>表定 05:30–00:00。Phaya Thai 轉 BTS，Makkasan 可步行轉 MRT Phetchaburi；機場站在 B1。</p>
+    <div class="transit-links"><a href="https://thailand.go.th/public/visit-thailand-detail/001_01_107-2" target="_blank" rel="noopener">ARL 路線與時段 ↗</a></div>
+   </article>
+   <article class="transit-card">
+    <h3>SRT 紅線</h3>
+    <p>從 Krung Thep Aphiwat 中央車站出發。下列為表定發車時間，實際發車以站內資訊為準。</p>
+    <p id="red-rangsit"></p>
+    <p id="red-taling"></p>
+    <div class="transit-links"><a href="https://srtet.co.th/en/home" target="_blank" rel="noopener">官方路線與班表 ↗</a></div>
+   </article>
+   <article class="transit-card">
+    <h3>昭披耶河交通船</h3>
+    <p>BTS Saphan Taksin 可走到 Sathorn 碼頭。搭船前先核對旗色、停靠站及當日航班。</p>
+    <div class="transit-links"><a href="https://www.chaophrayaexpressboat.com/chaophrayaexpressboat?lang=en-Scheduled" target="_blank" rel="noopener">官方時刻與碼頭圖 ↗</a><a href="https://www.viabus.co/" target="_blank" rel="noopener">ViaBus 查看船位 ↗</a></div>
+   </article>
+   <article class="transit-card">
+    <h3>曼谷公車</h3>
+    <p>ViaBus 可查車站和路線。有 GPS 資料的車輛會顯示位置。</p>
+    <div class="transit-links"><a href="https://apps.apple.com/app/viabus/id1074208600" target="_blank" rel="noopener">ViaBus iPhone ↗</a><a href="https://play.google.com/store/apps/details?id=com.indyzalab.transitia" target="_blank" rel="noopener">ViaBus Android ↗</a></div>
+   </article>
+  </div>
  </section>
 
 </main>
@@ -485,8 +603,8 @@ updatePackingCount();
 
 
 let currentView='packing';
-const viewPanels={packing:'packing',map:'map-view',itinerary:'itinerary',expense:'expense'};
-const viewHeadings={packing:'packing-title',map:'map-title',itinerary:'day-title',expense:'expense-title'};
+const viewPanels={packing:'packing',map:'map-view',itinerary:'itinerary',transit:'transit',expense:'expense'};
+const viewHeadings={packing:'packing-title',map:'map-title',itinerary:'day-title',transit:'transit-title',expense:'expense-title'};
 const editPanel=get('edit-panel');
 const issuePanel=get('sync-issue');
 const itineraryToolbar=document.querySelector('#itinerary .day-toolbar');
@@ -509,6 +627,8 @@ function showView(view, focusHeading=false) {
   }
   updateControls();
   if(view==='map') renderTripMap(true);
+  if(view==='transit') refreshTransitTime();
+  else get('tram-live').open=false;
   if(!get('day-picker').hidden) dateButtons[selected].scrollIntoView({block:'nearest',inline:'nearest'});
   if(focusHeading) get(viewHeadings[view]).focus({preventScroll:true});
   window.scrollTo(0,0);
@@ -551,7 +671,8 @@ function selectDay(index, focusHeading, scroll = true) {
 
 get('pending').addEventListener('change', applyFilter);
 get('main-menu').addEventListener('click',event=>{
-  if(event.target.dataset.view)showView(event.target.dataset.view,true);
+  const tab=event.target.closest('button[data-view]');
+  if(tab)showView(tab.dataset.view,true);
 });
 get('packing-next').addEventListener('click', () => {showView('itinerary');selectDay(0,true);});
 get('prev').addEventListener('click', () => selected === 0 ? showView('packing',true) : selectDay(selected - 1,true));
@@ -864,6 +985,96 @@ expenseForm.addEventListener('submit',async event=>{
     expenseSaving=false;
     updateControls();
   }
+});
+
+
+const transitFormat = new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Asia/Bangkok',hourCycle:'h23',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'
+});
+const tramMaps = {
+  weekday:'https://www.thetrambylannatique.com/_next/static/media/map-mon-sat-en.b9a99b39.jpg',
+  sunday:'https://www.thetrambylannatique.com/_next/static/media/map-sun-en.8093eae8.jpg'
+};
+const liveTramUrl='https://livemap.bussing.app/map/?com_id=5&lang=en&line=1';
+const rangsitMinutes = [
+  [],[],[],[],[],[0,15,30,45],[0,15,30,40,50],[0,10,20,30,40,50],[0,10,20,30,40,50],[0,10,20,30,45],
+  [0,15,30,45],[0,15,30,45],[0,15,30,45],[0,15,30,45],[0,15,30,45],[0,15,30,45],
+  [0,15,30,40,50],[0,10,20,30,40,50],[0,10,20,30,40,50],[0,10,20,30,45],
+  [0,15,30,45],[0,15,30,45],[0,15,30,45],[0,15,30,45]
+];
+const transitSchedules={
+  rangsit:[0,...rangsitMinutes.flatMap((minutes,hour)=>minutes.map(minute=>hour*60+minute))],
+  taling:[0,...Array.from({length:19},(_,index)=>(index+5)*60).flatMap(hour=>[hour,hour+20,hour+40])]
+};
+const twoDigits=value=>String(value).padStart(2,'0');
+let tramChoice;
+let renderedTramMap;
+
+function nextTransitDeparture(schedule, minutes) {
+  const next=schedule.find(value=>value>=minutes);
+  const departure=next ?? schedule[0];
+  const label=twoDigits(Math.floor(departure/60))+':'+twoDigits(departure%60);
+  return {label,tomorrow:next===undefined,wait:Math.ceil(departure+(next===undefined?1440:0)-minutes)};
+}
+
+function setTransitCity(city) {
+  if(!['chiang-mai','bangkok'].includes(city))return;
+  get('transit-chiang-mai').hidden=city!=='chiang-mai';
+  get('transit-bangkok').hidden=city!=='bangkok';
+  for(const button of get('transit-city').querySelectorAll('button')){
+    button.setAttribute('aria-pressed',String(button.dataset.city===city));
+  }
+  if(city!=='chiang-mai') get('tram-live').open=false;
+}
+
+function renderTramMap(now) {
+  if(!get('tram-route').open)return;
+  const day=tramChoice||(now.weekday==='Sun'?'sunday':'weekday');
+  if(day===renderedTramMap)return;
+  renderedTramMap=day;
+  for(const button of get('tram-map-days').querySelectorAll('button')){
+    button.setAttribute('aria-pressed',String(button.dataset.tramMap===day));
+  }
+  get('tram-map-image').src=tramMaps[day];
+  get('tram-map-image').alt=day==='sunday'?'古城接駁車週日官方路線圖':'古城接駁車週一至週六官方路線圖';
+  get('tram-map-link').href=tramMaps[day];
+}
+
+function refreshTransitTime(date = new Date()) {
+  const now=Object.fromEntries(transitFormat.formatToParts(date).filter(part=>part.type!=='literal').map(part=>[part.type,part.value]));
+  const clock=get('transit-clock');
+  clock.dateTime=date.toISOString();
+  clock.textContent=now.hour+':'+now.minute;
+  const minute=Number(now.hour)*60+Number(now.minute);
+  for(const badge of get('transit').querySelectorAll('[data-hours]')){
+    const [start,end]=badge.dataset.hours.split(',').map(Number);
+    const inHours=minute>=start&&minute<end;
+    badge.classList.toggle('in-hours',inHours);
+    badge.textContent=inHours?'表定時段內':'表定時段外';
+  }
+  for(const [key,dest] of Object.entries({rangsit:'往 Rangsit',taling:'往 Taling Chan'})){
+    const next=nextTransitDeparture(transitSchedules[key],minute+Number(now.second)/60);
+    get('red-'+key).textContent=dest+'：'+(next.tomorrow?'明日 ':'')+next.label+' · 約 '+next.wait+' 分鐘（表定）';
+  }
+  renderTramMap(now);
+}
+
+get('transit-city').addEventListener('click',event=>setTransitCity(event.target.dataset.city));
+get('tram-live').addEventListener('toggle',()=>{
+  const frame=get('tram-iframe');
+  if(get('tram-live').open)frame.src=liveTramUrl;
+  else frame.removeAttribute('src');
+});
+get('tram-route').addEventListener('toggle',()=>refreshTransitTime());
+get('tram-map-days').addEventListener('click',event=>{
+  if(!event.target.dataset.tramMap)return;
+  tramChoice=event.target.dataset.tramMap;
+  refreshTransitTime();
+});
+setTransitCity(localDate>='2026-12-16'?'bangkok':'chiang-mai');
+setInterval(()=>{if(currentView==='transit') refreshTransitTime();},15000);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&currentView==='transit')refreshTransitTime();
 });
 
 selectDay(selected,false,false);
