@@ -89,7 +89,6 @@ async function callServer(method, ...args) {
     if (body.status !== 'ok' || !Array.isArray(body.days)) throw new Error('Handbook data unavailable');
     return body.days;
   }
-  if (method === 'verifyEditPassword') return body.status === 'ok';
   return body;
 }
 
@@ -118,8 +117,9 @@ async function refreshHandbook(manual = false) {
   updateControls();
   try {
     useSnapshot(await callServer('getHandbook'));
+    const firstSync = !live;
     live = true;
-    statusText(editPassword ? '可編輯・共用進度已更新' : '瀏覽模式・共用進度已更新');
+    if (manual || firstSync) statusText(editPassword ? '可編輯・共用進度已更新' : '瀏覽模式・共用進度已更新');
   } catch {
     live = false;
     statusText('目前無法連線。請稍後按「重新整理」。');
@@ -144,6 +144,12 @@ async function saveCompletion(item, checkbox) {
     if (result.status === 'unauthorized') {
       editPassword = '';
       statusText('編輯密碼已失效，請重新輸入。');
+    } else if (result.status === 'rate_limited') {
+      editPassword = '';
+      statusText('密碼錯誤次數過多，請稍後再試。');
+    } else if (result.status === 'unconfigured') {
+      editPassword = '';
+      statusText('編輯密碼尚未設定，請聯絡手冊管理者。');
     } else if (result.status === 'conflict') {
       statusText('行程剛更新，請確認後再勾選。');
     } else {
@@ -296,9 +302,14 @@ get('sync-form').addEventListener('submit', async event => {
   busy = true;
   updateControls();
   try {
-    if (!await callServer('verifyEditPassword', candidate)) {
+    const result = await callServer('verifyEditPassword', candidate);
+    if (result.status !== 'ok') {
       editPassword = '';
-      statusText('編輯密碼不正確。');
+      const messages = {
+        rate_limited:'密碼錯誤次數過多，請稍後再試。',
+        unconfigured:'編輯密碼尚未設定，請聯絡手冊管理者。'
+      };
+      statusText(messages[result.status] || '編輯密碼不正確。');
       return;
     }
     editPassword = candidate;
