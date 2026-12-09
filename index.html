@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172e29">
+<meta name="robots" content="noindex, noarchive">
+<title>泰國旅行手冊｜清邁・曼谷・大城</title>
+<style>
+:root{color-scheme:light;--ink:#172e29;--muted:#53635b;--paper:#f8f4e9;--card:#fffcf5;--line:#dedacf;--green:#2e5b4c;--gold:#ffda8e;--serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;--sans:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}button,input,summary{font:inherit}button,summary,label{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #976016;outline-offset:3px}[hidden]{display:none!important}.wrap{width:min(100% - 3rem,1060px);margin-inline:auto}.hero{background:radial-gradient(ellipse at 100% 90%,#355b49 0%,transparent 65%),var(--ink);color:#fff9e9}.hero-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:end;padding-block:49px 38px}.trip-date{font-weight:650;letter-spacing:.10em;color:var(--gold);margin:0}.hero h1{font-family:var(--serif);font-size:clamp(2.55rem,7.5vw,5.1rem);line-height:1.12;letter-spacing:.035em;margin:9px 0 17px}.route{margin:0;font-size:clamp(1rem,2.3vw,1.3rem);display:flex;gap:11px;align-items:center;flex-wrap:wrap}.route b{font-weight:500;color:var(--gold)}.progress-box{border-top:1px solid #ffffff4d;padding-top:12px}.progress-box p{display:flex;justify-content:space-between;margin:0 0 8px;font-size:.93rem;gap:10px}.progress-box strong{color:var(--gold);font-variant-numeric:tabular-nums}.progress-box progress{appearance:none;display:block;width:100%;height:7px;border:0;border-radius:10px;overflow:hidden;background:#ffffff33}.progress-box progress::-webkit-progress-bar{background:#ffffff33}.progress-box progress::-webkit-progress-value{background:var(--gold)}.progress-box progress::-moz-progress-bar{background:var(--gold)}
+.calendar{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}nav{display:flex;gap:8px;overflow:auto;padding:14px 4px;scrollbar-width:thin}.date{flex:1 0 64px;min-height:60px;border:1px solid var(--line);border-radius:11px;color:var(--ink);background:var(--card);white-space:nowrap;padding:6px 9px;font-weight:700}.date small{display:block;font-size:.75rem;font-weight:500;color:var(--muted)}.date[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}.date[aria-current] small{color:#d0dfd0}
+main{padding:30px 0 42px}.day-header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:20px}.day-header p{margin:3px 0;color:var(--muted)}.day-header h2{font:700 clamp(1.9rem,5.5vw,3rem)/1.24 var(--serif);margin:0 0 7px}.filter{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:44px}.filter input{accent-color:var(--green);width:17px;height:17px;margin:0}.appointments{display:grid;gap:10px;padding:0;margin:0;list-style:none}.entry{display:grid;grid-template-columns:72px 1fr;gap:18px;align-items:start;min-width:0}.time{padding:20px 0 0 5px;font-size:1rem;font-weight:750;font-variant-numeric:tabular-nums}.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;overflow:hidden}.tile[data-done]{background:#eeefe5}.tile[data-done] .item-title{color:#53635b}.category{font-size:.73rem;font-weight:750;letter-spacing:.04em;color:var(--green);display:block;margin-bottom:4px}.category[data-kind="美食小吃"],.category[data-kind="夜市市集"]{color:#89501b}.category[data-kind="按摩 SPA"],.category[data-kind="夜生活"]{color:#794562}.item-title{font-weight:750;font-size:1.08rem;overflow-wrap:anywhere}summary,.static-title{padding:12px 15px;min-height:70px}summary{list-style:none;position:relative;padding-right:38px}summary::-webkit-details-marker{display:none}summary:after{content:"";width:8px;height:8px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);position:absolute;right:17px;top:30px}details[open] summary:after{transform:rotate(225deg);top:34px}summary:focus-visible{outline-offset:-4px}.extra{margin:0 15px 13px;border-top:1px solid var(--line);padding-top:10px;font-size:.93rem}.extra p{margin:0 0 8px;overflow-wrap:anywhere}.extra .location{color:var(--muted)}.extra .map{display:inline-flex;align-items:center;min-height:44px;border:1px solid #bbc7b7;border-radius:8px;padding:0 12px;font-weight:700;text-decoration:none;color:var(--green)}.extra .action{margin-right:8px;margin-top:4px}.booking{color:#89501b;font-weight:750}.toggle{display:grid;place-items:center;gap:1px;padding:9px 9px 6px;min-width:62px;min-height:70px;color:var(--muted);font-size:.74rem;border-left:1px solid var(--line)}.toggle input{appearance:none;display:grid;place-content:center;width:24px;height:24px;border:1.5px solid #718678;border-radius:6px;margin:0;background:var(--card)}.toggle input:checked{background:var(--green);border-color:var(--green)}.toggle input:checked:after{content:"✓";color:white;font-size:1rem;font-weight:750}.empty,.warning{padding:13px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px}.warning{color:#793a13}.day-controls{display:flex;justify-content:space-between;gap:10px;margin:26px 0}.day-controls button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 15px;min-height:44px;font-weight:650}.day-controls button:disabled{opacity:.45;cursor:default}footer{border-top:1px solid var(--line);padding:17px 0 29px;color:var(--muted);font-size:.88rem}footer p{margin:5px 0}
+@media(max-width:650px){.wrap{width:calc(100% - 30px)}.hero-grid{grid-template-columns:1fr;gap:19px;padding-block:26px 24px}main{padding-block:22px 25px}.day-header{align-items:flex-start;flex-wrap:wrap;gap:10px}.entry{grid-template-columns:47px minmax(0,1fr);gap:7px}.time{padding-left:0;font-size:.84rem}.toggle{min-width:51px;padding-inline:5px}.item-title{font-size:1rem}summary,.static-title{padding-left:11px}summary{padding-right:28px}summary:after{right:12px}.extra{margin-inline:11px}nav{padding-block:10px}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap hero-grid">
+  <div>
+   <p class="trip-date">2026 年 12 月 10–20 日</p>
+   <h1>泰國旅行手冊</h1>
+   <p class="route">清邁 <b aria-hidden="true">→</b> 曼谷 <b aria-hidden="true">↔</b> 大城</p>
+  </div>
+  <div class="progress-box">
+   <p><label for="progress">全程完成進度</label> <strong id="progress-text" aria-live="polite"></strong></p>
+   <progress id="progress" value="0"></progress>
+  </div>
+ </div>
+</header>
+<div class="calendar"><nav class="wrap" id="calendar" aria-label="選擇行程日期"></nav></div>
+<main class="wrap">
+ <noscript><p class="warning">請用瀏覽器開啟網頁並啟用 JavaScript，以查看行程與勾選完成。</p></noscript>
+ <p id="storage-warning" class="warning" role="status" hidden>這個瀏覽器無法保存勾選，關閉頁面後可能會遺失。</p>
+ <div class="day-header">
+  <div>
+   <h2 id="day-title" tabindex="-1"></h2>
+   <p id="stay"></p>
+   <p id="day-progress" aria-live="polite"></p>
+  </div>
+  <label class="filter"><input id="pending" type="checkbox"> 只看未完成</label>
+ </div>
+ <ol class="appointments" id="appointments" aria-labelledby="day-title"></ol>
+ <p class="empty" id="empty" hidden>今天的行程都完成了。</p>
+ <div class="day-controls">
+  <button type="button" id="prev">← 前一天</button>
+  <button type="button" id="next">後一天 →</button>
+ </div>
+</main>
+<footer><div class="wrap">
+ <p>行程時間均為當地時間。完成勾選保存在目前的瀏覽器。</p>
+ <a href="https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/edit" target="_blank" rel="noopener">開啟 Google 試算表原始行程 ↗</a>
+</div></footer>
+<script id="trip-data" type="application/json">[{"date":"2026-12-10","weekday":"四","stay":"The Astra Condominium","items":[{"id":2,"time":"18:55","name":"亞洲航空 FD243 桃園起飛，22:10 抵達清邁","category":"交通","city":"清邁","area":"","hours":"","note":"","map":"","done":false},{"id":3,"time":"22:40","name":"Grab 約 15 分鐘到 The Astra 入住","category":"交通","city":"清邁","area":"","hours":"","note":"","map":"","done":false}]},{"date":"2026-12-11","weekday":"五","stay":"The Astra Condominium","items":[{"id":4,"time":"10:30","name":"契迪龍寺","category":"景點體驗","city":"清邁","area":"古城正中央","hours":"06:00-18:00","note":"半毀的巨大古佛塔，傍晚光線最好。","map":"https://www.google.com/maps/search/?api=1&query=Wat%20Chedi%20Luang%20Chiang%20Mai","done":false},{"id":5,"time":"11:15","name":"帕辛寺","category":"景點體驗","city":"清邁","area":"古城內西側","hours":"06:00-18:00","note":"古城最重要的寺廟之一，蘭納式建築。","map":"https://www.google.com/maps/search/?api=1&query=Wat%20Phra%20Singh%20Chiang%20Mai","done":false},{"id":6,"time":"12:30","name":"Khao Soi Khun Yai 咖哩麵","category":"美食小吃","city":"清邁","area":"古城北側","hours":"10:00-14:00","note":"在地人推的泰北咖哩麵，賣完就收。","map":"https://www.google.com/maps/search/?api=1&query=Khao%20Soi%20Khun%20Yai%20Chiang%20Mai","done":false},{"id":7,"time":"14:00","name":"Sense Garden 按摩","category":"按摩 SPA","city":"清邁","area":"古城東側 Moon Muang 路・塔佩門北邊","hours":"11:00-22:00","note":"官網地址 191/2-3 Moon Muang Road。 📌 官網要求至少 48 小時前預約：Facebook 粉專 Sensegarden.spa、LINE「Sense Garden」或電話 +66 91 079 5522。12/11 14:00 兩人，最晚 12/9 14:00（泰國時間）前訂好。","map":"https://www.google.com/maps/search/?api=1&query=Sense%20Garden%20Massage%20%26%20Spa%20Chiang%20Mai","done":false},{"id":8,"time":"18:30","name":"Anusarn 夜市","category":"夜市市集","city":"清邁","area":"飯店附近","hours":"","note":"夜市旁的小吃和海鮮區，離飯店很近。","map":"https://www.google.com/maps/search/?api=1&query=Anusarn%20Market%20Chiang%20Mai","done":false},{"id":9,"time":"20:00","name":"清邁夜市","category":"夜市市集","city":"清邁","area":"飯店旁邊・走路就到","hours":"18:00-23:59","note":"每天晚上都有，就在 The Astra 附近，最適合抵達當晚或沒排夜市的晚上。","map":"https://www.google.com/maps/search/?api=1&query=Night%20Bazaar%20Chiang%20Mai","done":false},{"id":10,"time":"晚上","name":"Bar.San. 調酒吧","category":"夜生活","city":"清邁","area":"Charoen Prathet 路・飯店走 9 分","hours":"18:00-23:59","note":"泰國前 20 名酒吧裡排名最高的清邁酒吧，日本烈酒調酒＋爵士。","map":"https://www.google.com/maps/search/?api=1&query=Bar.San.%20Chiang%20Mai","done":false}]},{"date":"2026-12-12","weekday":"六","stay":"The Astra Condominium","items":[{"id":11,"time":"08:00","name":"雨林市集（Nana Jungle 叢林市集）","category":"夜市市集","city":"清邁","area":"市區西北","hours":"07:00-11:00","note":"只在週六早上的森林市集，麵包和早午餐有名。","map":"https://www.google.com/maps/search/?api=1&query=Nana%20Jungle%20Market%20Chiang%20Mai","done":false},{"id":12,"time":"09:30","name":"真心市集","category":"夜市市集","city":"清邁","area":"古城北邊","hours":"07:00-13:00","note":"週末早上的文創與農夫市集，手作、有機蔬果、早餐。","map":"https://www.google.com/maps/search/?api=1&query=Jing%20Jai%20Market%20Chiang%20Mai","done":false},{"id":13,"time":"12:00","name":"Tong Tem Toh 泰北菜","category":"美食小吃","city":"清邁","area":"寧曼路","hours":"","note":"寧曼路上人氣泰北菜，常要排隊。","map":"https://www.google.com/maps/search/?api=1&query=Tong%20Tem%20Toh%20Chiang%20Mai","done":false},{"id":14,"time":"14:00","name":"Baan Kang Wat 藝術村","category":"景點體驗","city":"清邁","area":"悟孟寺附近","hours":"10:00-18:00","note":"樹林裡的藝術家小村，手作小店和咖啡館。","map":"https://www.google.com/maps/search/?api=1&query=Baan%20Kang%20Wat%20Chiang%20Mai","done":false},{"id":15,"time":"17:30","name":"銀廟","category":"景點體驗","city":"清邁","area":"古城南門外・Wualai 銀器街","hours":"","note":"整座大殿用銀片打造，晚上點燈很漂亮。","map":"https://www.google.com/maps/search/?api=1&query=Wat%20Sri%20Suphan%20Chiang%20Mai","done":false},{"id":16,"time":"18:30","name":"週六夜市","category":"夜市市集","city":"清邁","area":"古城南門外","hours":"16:00-22:00","note":"只在週六。","map":"https://www.google.com/maps/search/?api=1&query=Wualai%20Saturday%20Walking%20Street%20Chiang%20Mai","done":false}]},{"date":"2026-12-13","weekday":"日","stay":"The Astra Condominium","items":[{"id":17,"time":"05:30","name":"跟團：巨型雨樹日出（＋黏黏瀑布）","category":"一日遊","city":"清邁","area":"詩麗蘭納國家公園湄安水庫・車程約 1.5～2 小時","hours":"","note":"已訂：Klook「清邁半日遊：巨型雨樹＋黏黏瀑布」，12/13 05:30 出發，約 11:30 回到市區，接著去椰林市集吃午餐。雨樹長在湄安水庫中，要搭當地小船過去；船費和國家公園門票含不含以訂單為準。湖上清晨冷，帶外套。","map":"https://www.google.com/maps/search/?api=1&query=Giant%20Rain%20Tree%2C%20Mae%20Ngat%20Dam%20Chiang%20Mai","done":false},{"id":18,"time":"12:00","name":"椰林市集","category":"夜市市集","city":"清邁","area":"市區東北・車程約 20 分","hours":"08:00-15:00","note":"椰子樹林裡的週末市集，以吃為主，建議 10:00 前到。","map":"https://www.google.com/maps/search/?api=1&query=Chiang%20Mai%20Coconut%20Market%20Chiang%20Mai","done":false},{"id":19,"time":"17:00","name":"塔佩門週日夜市","category":"夜市市集","city":"清邁","area":"塔佩門到古城中心","hours":"16:00-22:00","note":"清邁最大的市集，只在週日。","map":"https://www.google.com/maps/search/?api=1&query=Sunday%20Walking%20Street%20Chiang%20Mai","done":false},{"id":20,"time":"19:30","name":"Huen Muan Jai 泰北菜","category":"美食小吃","city":"清邁","area":"古城北邊","hours":"","note":"老房子裡的泰北家常菜，被米其林指南收錄，可以一次點泰北香腸、青辣椒醬、咖哩麵。","map":"https://www.google.com/maps/search/?api=1&query=Huen%20Muan%20Jai%20Chiang%20Mai","done":false}]},{"date":"2026-12-14","weekday":"一","stay":"Chai Lai Orchid 大象莊園","items":[{"id":21,"time":"07:30","name":"The Astra 退房，大行李寄放櫃台","category":"交通","city":"清邁","area":"","hours":"","note":"","map":"","done":false},{"id":22,"time":"08:00","name":"Chai Lai 接送出發：叢林健行、照顧大象、下河洗澡，晚上 BBQ","category":"一日遊","city":"清邁","area":"","hours":"","note":"","map":"","done":false}]},{"date":"2026-12-15","weekday":"二","stay":"泰北臥鋪火車","items":[{"id":23,"time":"07:00","name":"大象叫床、一起吃早餐、竹筏漂流","category":"一日遊","city":"清邁","area":"","hours":"","note":"","map":"","done":false},{"id":24,"time":"13:00","name":"回到清邁古城","category":"交通","city":"清邁","area":"","hours":"","note":"","map":"","done":false},{"id":28,"time":"13:30","name":"Khao Soi Mae Sai 咖哩麵","category":"美食小吃","city":"清邁","area":"寧曼區","hours":"08:00-16:00","note":"米其林必比登，常提早賣完。","map":"https://www.google.com/maps/search/?api=1&query=Khao%20Soi%20Mae%20Sai%20Chiang%20Mai","done":false},{"id":25,"time":"14:30","name":"寧曼路・尼曼一號","category":"景點體驗","city":"清邁","area":"古城西北","hours":"","note":"文青咖啡店、小店和百貨（MAYA、One Nimman）集中的一區。","map":"https://www.google.com/maps/search/?api=1&query=Nimmanhaemin%20Rd%20Chiang%20Mai","done":false},{"id":29,"time":"15:30","name":"Charlie Thai Tea × Kame Kafe","category":"美食小吃","city":"清邁","area":"寧曼路 Soi 9","hours":"","note":"泰奶茶飲和咖啡的合作店，逛寧曼路時順路買一杯。","map":"https://www.google.com/maps/search/?api=1&query=CHARLIE%20Thai%20Tea%20x%20Kame%20Kafe%20Chiang%20Mai","done":false},{"id":26,"time":"16:30","name":"瓦洛洛市場","category":"夜市市集","city":"清邁","area":"古城東邊・離飯店約 1 公里","hours":"06:00-18:00","note":"在地市場，買泰北香腸、炸豬皮、乾貨當伴手禮。","map":"https://www.google.com/maps/search/?api=1&query=Warorot%20Market%20Chiang%20Mai","done":false},{"id":27,"time":"17:30","name":"回飯店拿行李後到清邁火車站","category":"交通","city":"清邁","area":"","hours":"","note":"","map":"","done":false},{"id":30,"time":"18:20","name":"CNR 10 次二等臥鋪南下","category":"交通","city":"清邁","area":"","hours":"","note":"","map":"","done":false}]},{"date":"2026-12-16","weekday":"三","stay":"Somerset Maison Asoke","items":[{"id":31,"time":"06:30","name":"抵達曼谷 Krung Thep Aphiwat 站","category":"交通","city":"曼谷","area":"","hours":"","note":"","map":"","done":false},{"id":32,"time":"07:15","name":"Grab 到 Somerset 寄放行李","category":"交通","city":"曼谷","area":"","hours":"","note":"","map":"","done":false},{"id":33,"time":"09:00","name":"榮泰豬肉粿條（必比登）","category":"美食小吃","city":"曼谷","area":"Sukhumvit 26・離飯店約 2 站","hours":"08:00-17:00","note":"在地人愛的豬肉粿條老店，早餐或午餐都適合。","map":"https://www.google.com/maps/search/?api=1&query=Rung%20Rueang%20Pork%20Noodle%20Bangkok","done":false},{"id":34,"time":"10:30","name":"Mae Varee 芒果糯米飯","category":"美食小吃","city":"曼谷","area":"Thong Lo 站旁","hours":"","note":"曼谷最常被推薦的芒果糯米飯外帶店。","map":"https://www.google.com/maps/search/?api=1&query=Mae%20Varee%20Bangkok","done":false},{"id":35,"time":"13:30","name":"Siam 商圈＋After You","category":"購物","city":"曼谷","area":"BTS Siam・從 Asok 約 4 站","hours":"","note":"百貨一條街；After You 的刨冰和蜂蜜吐司在 Siam Paragon 等分店都有。","map":"https://www.google.com/maps/search/?api=1&query=Siam%20Paragon%20%2F%20Siam%20Center%20Bangkok","done":false},{"id":36,"time":"15:30","name":"四面佛","category":"景點體驗","city":"曼谷","area":"Siam・Chit Lom","hours":"","note":"香火鼎盛的四面佛，順路去 Siam 就能拜。","map":"https://www.google.com/maps/search/?api=1&query=Erawan%20Shrine%20Bangkok","done":false},{"id":37,"time":"16:00","name":"朱拉隆功大學","category":"景點體驗","city":"曼谷","area":"Siam 南邊・BTS Siam／MRT Sam Yan","hours":"","note":"泰國最老的大學，校園裡有泰式建築的大禮堂和綠地，可以散步拍照。","map":"https://www.google.com/maps/search/?api=1&query=Chulalongkorn%20University%20Bangkok","done":false},{"id":38,"time":"17:15","name":"Big C 大賣場（Ratchadamri）","category":"購物","city":"曼谷","area":"四面佛、Central World 對面","hours":"","note":"伴手禮一次買齊：皇家牛乳片、芒果乾、泡麵、零食。","map":"https://www.google.com/maps/search/?api=1&query=Big%20C%20Ratchadamri%20Bangkok","done":false},{"id":39,"time":"18:30","name":"Phed Mark 打拋豬飯","category":"美食小吃","city":"曼谷","area":"Sukhumvit・BTS Ekkamai 附近","hours":"10:00-19:30","note":"美食 YouTuber Mark Wiens 和朋友開的打拋豬飯專門店，點餐時選辣度，也有鴨蛋、和牛版。","map":"https://www.google.com/maps/search/?api=1&query=Phed%20Mark%20Bangkok","done":false}]},{"date":"2026-12-17","weekday":"四","stay":"Somerset Maison Asoke","items":[{"id":40,"time":"上午","name":"大城一日遊：大城動物園＋瑪哈泰寺＋亞柴蒙考寺（含長頸鹿合照）","category":"一日遊","city":"曼谷近郊","area":"大城府・曼谷北邊約 1.5 小時車程","hours":"","note":"已訂：Trip.com 獨立包團（產品 68602249），曼谷飯店接送，結束後送回飯店。行程：車程約 1.5 小時 → 大城動物園約 2 小時（長頸鹿合照含在方案內）→ 午餐自理約 1 小時 → 瑪哈泰寺（樹根佛頭）約 1 小時 → 亞柴蒙考寺約 1 小時 → 送回飯店。業者會在前一天 23:00 前聯繫，接送時間以訂單為準。動物園其他互動（餵食 50 泰銖起、其他合照 200～2,500 泰銖）現場付，帶現金。","map":"https://www.google.com/maps/search/?api=1&query=Sriayuthaya%20Lion%20Park%20Thailand","done":false},{"id":41,"time":"晚上","name":"Jodd Fairs 夜市・火山排骨","category":"夜市市集","city":"曼谷","area":"Ratchada・MRT 泰國文化中心站","hours":"17:00-24:00","note":"Rama 9 的舊址 2025 年 1 月已關，現在在 Ratchada（Big C Ratchada 旁，MRT 泰國文化中心站 4 號出口走約 3 分鐘）。","map":"https://www.google.com/maps/search/?api=1&query=Jodd%20Fairs%20Bangkok","done":false}]},{"date":"2026-12-18","weekday":"五","stay":"Somerset Maison Asoke","items":[{"id":42,"time":"08:00","name":"租泰服拍鄭王廟","category":"景點體驗","city":"曼谷","area":"鄭王廟周邊租借店","hours":"","note":"Molly House 泰服預約（含妝髮），訂金 1,000 THB 已付，穿去拍鄭王廟。","map":"https://www.google.com/maps/search/?api=1&query=Thai%20Costume%20Rental%20at%20Wat%20Arun%20Bangkok","done":false},{"id":43,"time":"10:30","name":"鄭王廟","category":"景點體驗","city":"曼谷","area":"河對岸・搭渡船","hours":"08:00-18:00","note":"從臥佛寺旁的碼頭搭渡船過河，傍晚看夕陽很美。","map":"https://www.google.com/maps/search/?api=1&query=Wat%20Arun%20Bangkok","done":false},{"id":44,"time":"11:00","name":"臥佛寺","category":"景點體驗","city":"曼谷","area":"舊城・大皇宮南邊","hours":"08:00-18:30","note":"巨大的金色臥佛，也是泰式按摩的發源地。","map":"https://www.google.com/maps/search/?api=1&query=Wat%20Pho%20Bangkok","done":false},{"id":45,"time":"13:30","name":"ICONSIAM・SookSiam","category":"購物","city":"曼谷","area":"河對岸・金線 BTS","hours":"10:00-22:00","note":"河邊大型百貨，地下樓 SookSiam 是室內水上市場美食街，有冷氣。","map":"https://www.google.com/maps/search/?api=1&query=ICONSIAM%20Bangkok","done":false},{"id":46,"time":"17:30","name":"SkyFlyers 大鵬金翅鳥巨型鞦韆","category":"景點體驗","city":"曼谷","area":"Asiatique 河岸夜市裡","hours":"","note":"Asiatique 裡的巨型盪鞦韆遊樂設施，可以晚上逛夜市時順便玩。","map":"https://www.google.com/maps/search/?api=1&query=SkyFlyers%3A%20Wings%20of%20Garuda%20Bangkok","done":false},{"id":47,"time":"20:00","name":"耀華力路（中國城）","category":"夜市市集","city":"曼谷","area":"中國城・MRT Wat Mangkon","hours":"17:00-23:59","note":"海鮮、燕窩、甜點小吃，晚上最熱鬧。","map":"https://www.google.com/maps/search/?api=1&query=Yaowarat%20Bangkok","done":false}]},{"date":"2026-12-19","weekday":"六","stay":"Somerset Maison Asoke（晚上去機場）","items":[{"id":48,"time":"09:30","name":"恰圖恰週末市集","category":"夜市市集","city":"曼谷","area":"MRT Kamphaeng Phet・從 Sukhumvit 站直達","hours":"09:00-18:00","note":"只在週末開，衣服、雜貨、家飾、小吃都有。","map":"https://www.google.com/maps/search/?api=1&query=Chatuchak%20Weekend%20Market%20Bangkok","done":false},{"id":49,"time":"下午","name":"Terminal 21","category":"購物","city":"曼谷","area":"BTS Asok・走路就到","hours":"","note":"每層樓一個城市主題的百貨，頂樓 Pier 21 美食街便宜又好吃。","map":"https://www.google.com/maps/search/?api=1&query=Terminal%2021%20Asok%20Bangkok","done":false},{"id":52,"time":"18:00","name":"Health Land 按摩","category":"按摩 SPA","city":"曼谷","area":"Asok・離飯店近","hours":"","note":"連鎖按摩，品質穩定，網路寫約 550～600 泰銖。","map":"https://www.google.com/maps/search/?api=1&query=Health%20Land%20Asok%20Bangkok","done":false},{"id":50,"time":"20:30","name":"高空酒吧","category":"夜生活","city":"曼谷","area":"Sukhumvit・離飯店不遠","hours":"","note":"Sukhumvit 一帶就有幾家高空酒吧，不用跑遠。","map":"https://www.google.com/maps/search/?api=1&query=Spectrum%20%2F%20Above%20Eleven%20Bangkok","done":false},{"id":51,"time":"22:30","name":"回飯店拿行李，出發去蘇凡納布機場","category":"交通","city":"曼谷","area":"","hours":"","note":"","map":"","done":false}]},{"date":"2026-12-20","weekday":"日","stay":"溫暖的家","items":[{"id":53,"time":"02:15","name":"長榮航空 BR208 曼谷起飛回桃園","category":"交通","city":"曼谷","area":"","hours":"","note":"","map":"","done":false}]}]</script>
+<script>
+'use strict';
+const days = JSON.parse(document.getElementById('trip-data').textContent);
+const allItems = days.flatMap(day => day.items);
+const get = id => document.getElementById(id);
+const storageKey = 'thailand-2026-dec-handbook:completed:v1';
+const defaultState = Object.fromEntries(allItems.map(item => [item.id, item.done]));
+const completed = {...defaultState};
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+  for (const item of allItems) {
+    if (saved && typeof saved[item.id] === 'boolean') completed[item.id] = saved[item.id];
+  }
+} catch {
+  get('storage-warning').hidden = false;
+}
+const localDate = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Bangkok', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+let selected = Math.max(0, days.findIndex(day => day.date === localDate));
+const nodes = new Map();
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content) node.textContent = content;
+  return node;
+}
+
+function dateLabel(day) {
+  return '12/' + Number(day.date.slice(-2));
+}
+
+function updateProgress() {
+  const total = allItems.filter(item => completed[item.id]).length;
+  get('progress').max = allItems.length;
+  get('progress').value = total;
+  get('progress-text').textContent = total + ' / ' + allItems.length + ' 項';
+  const today = days[selected].items;
+  get('day-progress').textContent = '本日已完成 ' + today.filter(item => completed[item.id]).length + ' / ' + today.length + ' 項';
+}
+
+function applyFilter() {
+  const pending = get('pending').checked;
+  let visible = 0;
+  for (const [id, row] of nodes) {
+    row.hidden = pending && completed[id];
+    if (!row.hidden) visible += 1;
+  }
+  get('empty').hidden = visible > 0;
+}
+
+function eventRow(item) {
+  const row = element('li', 'entry');
+  row.append(element('span', 'time', item.time || '時間待定'));
+  const tile = element('div', 'tile');
+  const expandable = Boolean(item.area || item.hours || item.note || item.map);
+  const heading = element(expandable ? 'summary' : 'div', expandable ? '' : 'static-title');
+  const category = element('span', 'category', item.category);
+  category.dataset.kind = item.category;
+  heading.append(category, element('span', 'item-title', item.name));
+
+  if (expandable) {
+    const details = element('details');
+    const extra = element('div', 'extra');
+    const area = [item.city, item.area].filter(Boolean).join('・');
+    if (area) extra.append(element('p', 'location', area));
+    if (item.hours) extra.append(element('p', 'location', '營業時間 ' + item.hours));
+    if (item.id === 7) extra.append(element('p', 'booking', '尚未預約｜表列預約截止為 12/9 泰國時間 14:00'));
+    if (item.note) extra.append(element('p', '', item.note));
+    if (item.map) {
+      const map = element('a', 'map action', '查看 Google 地圖 ↗');
+      map.href = item.map;
+      map.target = '_blank';
+      map.rel = 'noopener';
+      extra.append(map);
+    }
+    if (item.id === 7) {
+      const phone = element('a', 'map action', '撥打店家電話');
+      phone.href = 'tel:+66910795522';
+      extra.append(phone);
+    }
+    details.append(heading, extra);
+    tile.append(details);
+  } else {
+    tile.append(heading);
+  }
+
+  const label = element('label', 'toggle');
+  const checkbox = element('input');
+  const status = element('span');
+  checkbox.type = 'checkbox';
+  checkbox.checked = completed[item.id];
+  checkbox.id = 'item-' + item.id;
+  checkbox.setAttribute('aria-label', '完成「' + item.name + '」');
+  status.setAttribute('aria-hidden','true');
+  function showStatus() {
+    tile.toggleAttribute('data-done', checkbox.checked);
+    status.textContent = checkbox.checked ? '已完成' : '完成';
+  }
+  checkbox.addEventListener('change', () => {
+    completed[item.id] = checkbox.checked;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(completed));
+    } catch {
+      get('storage-warning').hidden = false;
+    }
+    showStatus();
+    updateProgress();
+    applyFilter();
+    if (row.hidden) {
+      const remaining = [...nodes.values()].filter(node => !node.hidden);
+      const target = remaining.find(node => row.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) || remaining.at(-1);
+      (target?.querySelector('input') || get('pending')).focus();
+    }
+  });
+  showStatus();
+  label.append(checkbox, status);
+  tile.append(label);
+  row.append(tile);
+  nodes.set(item.id, row);
+  return row;
+}
+
+const dateButtons = days.map((day, index) => {
+  const button = element('button', 'date', dateLabel(day));
+  button.type = 'button';
+  button.append(element('small', '', '週' + day.weekday));
+  button.addEventListener('click', () => selectDay(index, false));
+  get('calendar').append(button);
+  return button;
+});
+
+function selectDay(index, focusHeading) {
+  if (index < 0 || index >= days.length) return;
+  selected = index;
+  const day = days[selected];
+  dateButtons.forEach((button, number) => {
+    if (number === selected) button.setAttribute('aria-current', 'date');
+    else button.removeAttribute('aria-current');
+  });
+  get('day-title').textContent = dateLabel(day) + ' 週' + day.weekday + '・' + [...new Set(day.items.map(item => item.city).filter(Boolean))].join('／');
+  get('stay').textContent = day.stay ? '住宿／夜間安排　' + day.stay : '';
+  nodes.clear();
+  get('appointments').replaceChildren(...day.items.map(eventRow));
+  get('prev').disabled = selected === 0;
+  get('next').disabled = selected === days.length - 1;
+  updateProgress();
+  applyFilter();
+  if (focusHeading) get('day-title').focus({preventScroll:true});
+  dateButtons[selected].scrollIntoView({block:'nearest', inline:'nearest'});
+  window.scrollTo(0, 0);
+}
+
+get('pending').addEventListener('change', applyFilter);
+get('prev').addEventListener('click', () => selectDay(selected - 1, true));
+get('next').addEventListener('click', () => selectDay(selected + 1, true));
+selectDay(selected, false);
+</script>
+</body>
+</html>
