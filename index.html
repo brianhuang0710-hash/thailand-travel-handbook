@@ -100,6 +100,18 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 #tram-iframe{margin-top:8px;width:100%;height:min(64dvh,520px);min-height:280px;border:1px solid var(--line);border-radius:8px}
 @media(max-width:650px){.transit-grid{grid-template-columns:minmax(0,1fr)}.transit-card{padding:10px 11px}.hero-grid{gap:8px;padding-block:16px 13px}.hero h1{font-size:clamp(1.95rem,7vw,2.6rem);margin-block:4px 5px}.route{font-size:.86rem}.progress-box p{margin-bottom:3px}}
 
+.expense-add,.expense-history{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-block:10px}
+.expense-add>summary{min-height:44px;padding:11px 38px 11px 15px;font-weight:750}
+.expense-add>summary:after{top:18px}.expense-add[open]>summary:after{top:21px}
+.expense-add .expense-form{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.expense-history{padding:12px 15px}
+.expense-history-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.expense-history-head h3{margin:0;font-size:1.12rem}
+.expense-history-head button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--green);padding-inline:12px;font-weight:700}
+#expense-history-status{color:var(--muted);font-size:.85rem;margin:3px 0}.expense-history-list{list-style:none;margin:0;padding:0}
+.expense-history-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:3px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.expense-history-list li:last-child{border-bottom:0}.expense-entry-label{overflow-wrap:anywhere;white-space:pre-line}
+.expense-entry-money{font-variant-numeric:tabular-nums;font-weight:750;text-align:right}
+.expense-entry-meta{grid-column:1/-1;color:var(--muted);font-size:.82rem}
 </style>
 </head>
 <body>
@@ -233,10 +245,12 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
   </section>
  </section>
  <section id="expense" aria-labelledby="expense-title" hidden>
-  <div class="map-head"><h2 id="expense-title" tabindex="-1">新增支出</h2></div>
+  <div class="map-head"><h2 id="expense-title" tabindex="-1">記帳</h2></div>
   <div id="expense-toolbar" class="day-toolbar"></div>
   <p class="sync-issue" id="expense-not-ready" role="status">記帳寫入尚未啟用。</p>
   <div id="expense-issue"></div>
+  <details id="expense-add" class="expense-add">
+   <summary>新增支出</summary>
   <form id="expense-form" class="expense-form">
    <fieldset id="expense-fields" disabled>
     <div class="expense-grid">
@@ -254,6 +268,12 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
    </fieldset>
    <p id="expense-status" role="status"></p>
   </form>
+  </details>
+  <section class="expense-history" aria-labelledby="expense-history-title">
+   <div class="expense-history-head"><h3 id="expense-history-title">已記錄支出</h3><button id="expense-history-refresh" type="button">重新整理</button></div>
+   <p id="expense-history-status" role="status"></p>
+   <ul id="expense-history-list" class="expense-history-list"></ul>
+  </section>
   <a class="map-link" href="https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/edit#gid=0" target="_blank" rel="noopener">查看記帳試算表 ↗</a>
  </section>
 
@@ -622,6 +642,7 @@ function showView(view, focusHeading=false) {
   if(view==='expense'){
     get('expense-toolbar').append(editPanel);
     get('expense-issue').append(issuePanel);
+    refreshExpenseHistory();
   }else if(view==='itinerary'){
     itineraryToolbar.append(editPanel);
     get('itinerary-issue').append(issuePanel);
@@ -923,6 +944,69 @@ get('nearby-kinds').addEventListener('click',event=>{
 });
 
 
+const expenseHistoryUrl='https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/export?format=csv&gid=0&range=B20:G';
+let expenseHistoryRequest;
+let expenseHistoryData;
+function parseExpenseCsv(csv){
+  // Match quoted fields (including commas and line breaks) before plain fields.
+  const rows=[];
+  let row=[];
+  const cells=csv.replace(/^\uFEFF/,'').matchAll(/(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n|\r|\n|$)/gy);
+  let offset=0;
+  for(const cell of cells){
+    if(!cell[0].length)break;
+    offset+=cell[0].length;
+    row.push(cell[1]===undefined?cell[2]:cell[1].replaceAll('""','"'));
+    if(cell[3]!==','){
+      rows.push(row);
+      row=[];
+    }
+  }
+  if(offset!==csv.replace(/^\uFEFF/,'').length||rows.shift()?.join('|')!=='日期|支出類別|項目說明|付款人|原始金額|幣別'){
+    throw new Error('Unexpected expense data');
+  }
+  return rows.filter(row=>row.length===6&&row[2].trim()&&row[4].trim()&&row[5].trim()).reverse();
+}
+async function refreshExpenseHistory(force=false){
+  if(expenseHistoryRequest&&!force)return;
+  expenseHistoryRequest?.abort();
+  const request=new AbortController();
+  expenseHistoryRequest=request;
+  const status=get('expense-history-status');
+  const refresh=get('expense-history-refresh');
+  refresh.disabled=true;
+  if(expenseHistoryData===undefined)status.textContent='正在讀取帳目…';
+  try{
+    const response=await fetch(expenseHistoryUrl,{credentials:'omit',cache:'no-store',signal:request.signal});
+    if(!response.ok)throw new Error('Expense list unavailable');
+    const rows=parseExpenseCsv(await response.text());
+    if(request!==expenseHistoryRequest)return;
+    const signature=JSON.stringify(rows);
+    if(signature!==expenseHistoryData){
+      const items=rows.map(([date,category,description,payer,amount,currency])=>{
+        const item=element('li');
+        item.append(element('strong','expense-entry-label',description),
+          element('span','expense-entry-money',currency+' '+amount),
+          element('span','expense-entry-meta',[date,category,payer].filter(Boolean).join('・')));
+        return item;
+      });
+      get('expense-history-list').replaceChildren(...items);
+      expenseHistoryData=signature;
+    }
+    status.textContent=rows.length?'共 '+rows.length+' 筆':'還沒有已記錄的支出。';
+  }catch{
+    if(request!==expenseHistoryRequest)return;
+    status.textContent=expenseHistoryData===undefined?'暫時無法讀取帳目，請重新整理。':'帳目暫時無法更新，目前顯示上次讀取的資料。';
+  }finally{
+    if(request===expenseHistoryRequest){
+      expenseHistoryRequest=undefined;
+      refresh.disabled=false;
+    }
+  }
+}
+get('expense-history-refresh').addEventListener('click',()=>refreshExpenseHistory(true));
+window.setInterval(()=>{if(currentView==='expense'&&!document.hidden)refreshExpenseHistory();},30000);
+document.addEventListener('visibilitychange',()=>{if(currentView==='expense'&&!document.hidden)refreshExpenseHistory();});
 const expenseForm=get('expense-form');
 let expenseAvailable=false;
 let expenseSaving=false;
@@ -964,6 +1048,7 @@ expenseForm.addEventListener('submit',async event=>{
       get('expense-description').value='';
       get('expense-amount').value='';
       notice.textContent='已記入試算表第 '+result.row+' 列。';
+      refreshExpenseHistory(true);
       return;
     }
     if(['unauthorized','rate_limited','unconfigured'].includes(result.status)){
