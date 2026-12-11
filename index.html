@@ -112,6 +112,15 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .expense-history-list li:last-child{border-bottom:0}.expense-entry-label{overflow-wrap:anywhere;white-space:pre-line}
 .expense-entry-money{font-variant-numeric:tabular-nums;font-weight:750;text-align:right}
 .expense-entry-meta{grid-column:1/-1;color:var(--muted);font-size:.82rem}
+.expense-history-date{display:flex;align-items:center;gap:10px;margin:8px 0}.expense-history-date input{min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:4px 9px}
+.expense-chart-layout{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:10px 0}
+#expense-pie{display:block;width:min(100%,170px);height:auto;aspect-ratio:1;cursor:pointer}
+#expense-chart-note{font-size:.85rem;margin:4px 0;color:var(--muted)}
+.expense-legend{list-style:none;padding:0;margin:0;flex:1 1 170px;min-width:0}
+.expense-legend button{width:100%;min-height:44px;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;margin:2px 0;border:1px solid transparent;border-radius:8px;background:var(--card);color:var(--ink)}
+.expense-legend button[aria-pressed=true]{border-color:var(--green);background:#e7eddf}.expense-swatch{height:11px;border-radius:3px}
+#expense-chart-detail{border-top:1px solid var(--line);padding-top:8px}#expense-chart-detail h4{margin:0}
+.expense-date-totals{list-style:none;margin:5px 0;padding:0}.expense-date-totals li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -271,8 +280,21 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
   </details>
   <section class="expense-history" aria-labelledby="expense-history-title">
    <div class="expense-history-head"><h3 id="expense-history-title">已記錄支出</h3><button id="expense-history-refresh" type="button">重新整理</button></div>
+   <label class="expense-history-date">明細日期 <input id="expense-history-date" type="date"></label>
    <p id="expense-history-status" role="status"></p>
    <ul id="expense-history-list" class="expense-history-list"></ul>
+  </section>
+  <section class="expense-history" aria-labelledby="expense-chart-title">
+   <div class="expense-history-head"><h3 id="expense-chart-title">類別支出比例</h3></div>
+   <p id="expense-chart-note">全旅程・依試算表換算台幣</p>
+   <div class="expense-chart-layout">
+    <canvas id="expense-pie" width="448" height="448" aria-hidden="true" hidden></canvas>
+    <ul id="expense-chart-legend" class="expense-legend" aria-label="支出類別"></ul>
+   </div>
+   <div id="expense-chart-detail" aria-live="polite" hidden>
+    <h4 id="expense-category-total"></h4>
+    <ul id="expense-category-days" class="expense-date-totals"></ul>
+   </div>
   </section>
   <a class="map-link" href="https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/edit#gid=0" target="_blank" rel="noopener">查看記帳試算表 ↗</a>
  </section>
@@ -944,9 +966,11 @@ get('nearby-kinds').addEventListener('click',event=>{
 });
 
 
-const expenseHistoryUrl='https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/export?format=csv&gid=0&range=B20:G';
+const expenseHistoryUrl='https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/export?format=csv&gid=0&range=B20:I';
 let expenseHistoryRequest;
 let expenseHistoryData;
+let expenseHistoryRows;
+let selectedExpenseCategory;
 function parseExpenseCsv(csv){
   // Match quoted fields (including commas and line breaks) before plain fields.
   const rows=[];
@@ -962,11 +986,126 @@ function parseExpenseCsv(csv){
       row=[];
     }
   }
-  if(offset!==csv.replace(/^\uFEFF/,'').length||rows.shift()?.join('|')!=='日期|支出類別|項目說明|付款人|原始金額|幣別'){
+  if(offset!==csv.replace(/^\uFEFF/,'').length||rows.shift()?.join('|')!=='日期|支出類別|項目說明|付款人|原始金額|幣別|換算泰銖 (THB)|換算台幣 (TWD)'){
     throw new Error('Unexpected expense data');
   }
-  return rows.filter(row=>row.length===6&&row[2].trim()&&row[4].trim()&&row[5].trim()).reverse();
+  return rows.filter(row=>row.length===8&&row[2].trim()&&row[4].trim()&&row[5].trim()).reverse();
 }
+function expenseDateKey(label){
+  const match=/^(?:(\d{4})[/-])?(\d{1,2})[/-](\d{1,2})$/.exec(label.trim());
+  if(!match)return '';
+  const [,year,month,day]=match;
+  const suffix='-'+month.padStart(2,'0')+'-'+day.padStart(2,'0');
+  return year?year+suffix:days.find(day=>day.date.endsWith(suffix))?.date||(days[0]?.date.slice(0,4)||'2026')+suffix;
+}
+function summarizeExpenses(rows){
+  const categories=new Map();
+  let unconverted=0;
+  for(const row of rows){
+    const tWD=row[7].replace(/NT\$|[,\s]/g,'');
+    if(!/^-?\d+(?:\.\d+)?$/.test(tWD)){unconverted++;continue;}
+    const cents=Math.round(Number(tWD)*100);
+    const name=row[1].trim()||'未分類';
+    const day=expenseDateKey(row[0])||row[0]||'未填日期';
+    if(!categories.has(name))categories.set(name,{cents:0,dates:new Map()});
+    const category=categories.get(name);
+    category.cents+=cents;
+    category.dates.set(day,(category.dates.get(day)||0)+cents);
+  }
+  return {
+    categories:[...categories].map(([name,value])=>({name,cents:value.cents,dates:[...value.dates].sort(([a],[b])=>a.localeCompare(b))})).sort((a,b)=>b.cents-a.cents),
+    unconverted
+  };
+}
+function renderExpenseDay(){
+  if(!expenseHistoryRows)return;
+  const date=get('expense-history-date').value;
+  const rows=expenseHistoryRows.filter(row=>expenseDateKey(row[0])===date);
+  const items=rows.map(([date,category,description,payer,amount,currency])=>{
+    const item=element('li');
+    item.append(element('strong','expense-entry-label',description),
+      element('span','expense-entry-money',currency+' '+amount),
+      element('span','expense-entry-meta',[category,payer].filter(Boolean).join('・')));
+    return item;
+  });
+  get('expense-history-list').replaceChildren(...items);
+  get('expense-history-status').textContent=rows.length?'共 '+rows.length+' 筆':'這天沒有已記錄的支出。';
+}
+const expenseColors=['#2e5b4c','#ab592d','#476e8f','#795374','#947123','#557367'];
+const ntAmount=new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',minimumFractionDigits:0,maximumFractionDigits:2});
+const expenseChart=get('expense-pie');
+const expenseChartContext=expenseChart.getContext('2d');
+let expenseSlices=[];
+function selectExpenseCategory(name){
+  selectedExpenseCategory=name;
+  const selected=expenseSlices.find(slice=>slice.name===name);
+  get('expense-chart-detail').hidden=!selected;
+  for(const button of get('expense-chart-legend').querySelectorAll('button')){
+    button.setAttribute('aria-pressed',String(button.dataset.category===name));
+  }
+  if(!selected)return;
+  get('expense-category-total').textContent=selected.name+'總額 '+ntAmount.format(selected.cents/100);
+  get('expense-category-days').replaceChildren(...selected.dates.map(([date,cents])=>{
+    const item=element('li');
+    item.append(element('span','',''+date),element('strong','',ntAmount.format(cents/100)));
+    return item;
+  }));
+}
+function renderExpenseSummary(){
+  const {categories,unconverted}=summarizeExpenses(expenseHistoryRows);
+  const total=categories.reduce((sum,row)=>sum+Math.max(0,row.cents),0);
+  const legend=get('expense-chart-legend');
+  const size=expenseChart.width;
+  const center=size/2;
+  expenseChart.hidden=!total||!expenseChartContext;
+  expenseChartContext?.clearRect(0,0,size,size);
+  let angle=0;
+  expenseSlices=categories.map((category,index)=>{
+    const start=angle;
+    const ratio=total?Math.max(0,category.cents)/total:0;
+    angle+=ratio*2*Math.PI;
+    const color=expenseColors[index%expenseColors.length];
+    if(ratio&&expenseChartContext){
+      const context=expenseChartContext;
+      context.beginPath();
+      context.moveTo(center,center);
+      context.arc(center,center,center-3,start-Math.PI/2,angle-Math.PI/2);
+      context.closePath();
+      context.fillStyle=color;
+      context.fill();
+    }
+    return {...category,start,end:angle,ratio,color};
+  });
+  legend.replaceChildren(...expenseSlices.map(slice=>{
+    const item=element('li');
+    const button=element('button');
+    button.type='button';
+    button.dataset.category=slice.name;
+    const swatch=element('span','expense-swatch');
+    swatch.style.backgroundColor=slice.color;
+    const ratioLabel=slice.cents<=0?'—':new Intl.NumberFormat('zh-TW',{style:'percent',maximumFractionDigits:1}).format(slice.ratio);
+    button.append(swatch,element('span','',slice.name),element('strong','',ratioLabel));
+    button.addEventListener('click',()=>selectExpenseCategory(slice.name));
+    item.append(button);
+    return item;
+  }));
+  const notes=['全旅程・依試算表換算台幣'];
+  if(unconverted)notes.push(unconverted+' 筆尚無台幣金額');
+  if(categories.some(category=>category.cents<0))notes.push('負數類別可查明細，比例按正數支出計算');
+  if(!total)notes.push('目前沒有可繪圖的支出');
+  get('expense-chart-note').textContent=notes.join('。');
+  selectExpenseCategory(selectedExpenseCategory);
+}
+expenseChart.addEventListener('click',event=>{
+  const bounds=expenseChart.getBoundingClientRect();
+  const x=(event.clientX-bounds.left)/bounds.width-.5;
+  const y=(event.clientY-bounds.top)/bounds.height-.5;
+  if(x*x+y*y>.25)return;
+  const circle=2*Math.PI;
+  const angle=(Math.atan2(y,x)+Math.PI/2+circle)%circle;
+  const slice=expenseSlices.find(row=>angle>=row.start&&angle<row.end);
+  if(slice)selectExpenseCategory(slice.name);
+});
 async function refreshExpenseHistory(force=false){
   if(expenseHistoryRequest&&!force)return;
   expenseHistoryRequest?.abort();
@@ -983,17 +1122,12 @@ async function refreshExpenseHistory(force=false){
     if(request!==expenseHistoryRequest)return;
     const signature=JSON.stringify(rows);
     if(signature!==expenseHistoryData){
-      const items=rows.map(([date,category,description,payer,amount,currency])=>{
-        const item=element('li');
-        item.append(element('strong','expense-entry-label',description),
-          element('span','expense-entry-money',currency+' '+amount),
-          element('span','expense-entry-meta',[date,category,payer].filter(Boolean).join('・')));
-        return item;
-      });
-      get('expense-history-list').replaceChildren(...items);
+      expenseHistoryRows=rows;
       expenseHistoryData=signature;
+      renderExpenseDay();
+      renderExpenseSummary();
     }
-    status.textContent=rows.length?'共 '+rows.length+' 筆':'還沒有已記錄的支出。';
+    else renderExpenseDay();
   }catch{
     if(request!==expenseHistoryRequest)return;
     status.textContent=expenseHistoryData===undefined?'暫時無法讀取帳目，請重新整理。':'帳目暫時無法更新，目前顯示上次讀取的資料。';
@@ -1004,6 +1138,8 @@ async function refreshExpenseHistory(force=false){
     }
   }
 }
+get('expense-history-date').value=localDate;
+get('expense-history-date').addEventListener('change',renderExpenseDay);
 get('expense-history-refresh').addEventListener('click',()=>refreshExpenseHistory(true));
 window.setInterval(()=>{if(currentView==='expense'&&!document.hidden)refreshExpenseHistory();},30000);
 document.addEventListener('visibilitychange',()=>{if(currentView==='expense'&&!document.hidden)refreshExpenseHistory();});
