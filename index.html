@@ -122,6 +122,9 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 #expense-chart-detail{border-top:1px solid var(--line);padding-top:8px}#expense-chart-detail h4{margin:0}
 .expense-date-totals{list-style:none;margin:5px 0;padding:0}.expense-date-totals li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-variant-numeric:tabular-nums}
 .expense-history-person{display:flex;align-items:center;gap:10px;margin:8px 0}.expense-history-person select{width:min(100%,200px);min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:4px 9px;font:inherit}
+.expense-entry-actions{grid-column:1/-1;display:flex;gap:8px}
+.expense-entry-actions button,#expense-cancel{min-height:38px;border:1px solid var(--line);border-radius:8px;padding:4px 12px;background:var(--card);color:var(--green);font:inherit}
+.expense-entry-actions button:last-child{color:#8b3d22}#expense-cancel{margin-left:7px}
 </style>
 </head>
 <body>
@@ -260,7 +263,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
   <p class="sync-issue" id="expense-not-ready" role="status">記帳寫入尚未啟用。</p>
   <div id="expense-issue"></div>
   <details id="expense-add" class="expense-add">
-   <summary>新增支出</summary>
+   <summary id="expense-form-title">新增支出</summary>
   <form id="expense-form" class="expense-form">
    <fieldset id="expense-fields" disabled>
     <div class="expense-grid">
@@ -275,6 +278,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
      <fieldset class="expense-split"><legend>分攤給誰</legend><label><input type="checkbox" name="yvonne" checked> Yvonne</label><label><input type="checkbox" name="brian" checked> Brian</label></fieldset>
     </div>
     <button class="packing-next" type="submit" id="expense-submit">儲存支出</button>
+    <button type="button" id="expense-cancel" hidden>取消修改</button>
    </fieldset>
    <p id="expense-status" role="status"></p>
   </form>
@@ -415,17 +419,20 @@ const statusText = (value, issue = false) => {
 async function callServer(method, ...args) {
   const endpoint = 'https://script.google.com/macros/s/AKfycbyFHr1wDo8H39n8Qiy0NiWyE5f2lwa-sxiFirpQrTPSOPTF-hEXoSNzxFoBDBG6mUoLxQ/exec';
   const options = {credentials:'omit', cache:'no-store'};
+  if(method==='getExpenses')options.signal=args[0];
   if (method === 'verifyEditPassword') {
     options.method = 'POST';
     options.body = JSON.stringify({action:'verify', password:args[0]});
-  } else if (method === 'recordExpense') {
+  } else if (['recordExpense','updateExpense','deleteExpense'].includes(method)) {
+    const action={recordExpense:'expense',updateExpense:'expenseUpdate',deleteExpense:'expenseDelete'}[method];
     options.method = 'POST';
-    options.body = JSON.stringify({action:'expense', request:args[0], password:args[1]});
+    options.body = JSON.stringify({action, request:args[0], password:args[1]});
   } else if (method === 'setHandbookCompleted') {
     options.method = 'POST';
     options.body = JSON.stringify({action:'complete', request:args[0], password:args[1]});
   }
-  const response = await fetch(endpoint, options);
+  const url=method==='getExpenses'?endpoint+'?view=expenses':endpoint;
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error('Handbook request failed');
   const body = await response.json();
   if (method === 'getHandbook') {
@@ -968,31 +975,11 @@ get('nearby-kinds').addEventListener('click',event=>{
 });
 
 
-const expenseHistoryUrl='https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/export?format=csv&gid=0&range=B20:K';
 let expenseHistoryRequest;
 let expenseHistoryData;
 let expenseHistoryRows;
 let selectedExpenseCategory;
-function parseExpenseCsv(csv){
-  // Match quoted fields (including commas and line breaks) before plain fields.
-  const rows=[];
-  let row=[];
-  const cells=csv.replace(/^\uFEFF/,'').matchAll(/(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n|\r|\n|$)/gy);
-  let offset=0;
-  for(const cell of cells){
-    if(!cell[0].length)break;
-    offset+=cell[0].length;
-    row.push(cell[1]===undefined?cell[2]:cell[1].replaceAll('""','"'));
-    if(cell[3]!==','){
-      rows.push(row);
-      row=[];
-    }
-  }
-  if(offset!==csv.replace(/^\uFEFF/,'').length||rows.shift()?.join('|')!=='日期|支出類別|項目說明|付款人|原始金額|幣別|換算泰銖 (THB)|換算台幣 (TWD)|Yvonne|Brian'){
-    throw new Error('Unexpected expense data');
-  }
-  return rows.filter(row=>row.length===10&&row[2].trim()&&row[4].trim()&&row[5].trim()).reverse();
-}
+let expenseEditing;
 function expenseDateKey(label){
   const match=/^(?:(\d{4})[/-])?(\d{1,2})[/-](\d{1,2})$/.exec(label.trim());
   if(!match)return '';
@@ -1008,7 +995,7 @@ function summarizeExpenses(rows){
     if(!/^-?\d+(?:\.\d+)?$/.test(tWD)){unconverted++;continue;}
     const cents=Math.round(Number(tWD)*100);
     const name=row[1].trim()||'未分類';
-    const day=expenseDateKey(row[0])||row[0]||'未填日期';
+    const day=row[10].date||expenseDateKey(row[0])||row[0]||'未填日期';
     if(!categories.has(name))categories.set(name,{cents:0,dates:new Map()});
     const category=categories.get(name);
     category.cents+=cents;
@@ -1028,12 +1015,22 @@ function renderExpenseDay(){
   if(!expenseHistoryRows)return;
   const date=get('expense-history-date').value;
   const person=get('expense-person').value;
-  const rows=expenseHistoryRows.filter(row=>expenseDateKey(row[0])===date&&matchesExpensePerson(row,person));
-  const items=rows.map(([date,category,description,payer,amount,currency])=>{
+  const rows=expenseHistoryRows.filter(row=>(row[10].date||expenseDateKey(row[0]))===date&&matchesExpensePerson(row,person));
+  const items=rows.map(row=>{
+    const [,category,description,payer,amount,currency]=row;
     const item=element('li');
     item.append(element('strong','expense-entry-label',description),
       element('span','expense-entry-money',currency+' '+amount),
       element('span','expense-entry-meta',[category,payer].filter(Boolean).join('・')));
+    const actions=element('div','expense-entry-actions');
+    for(const [label,run] of [['修改',editExpenseRow],['刪除',deleteExpenseRow]]){
+      const button=element('button','',label);
+      button.type='button';
+      button.setAttribute('aria-label',label+'「'+description+'」');
+      button.addEventListener('click',()=>run(row));
+      actions.append(button);
+    }
+    item.append(actions);
     return item;
   });
   get('expense-history-list').replaceChildren(...items);
@@ -1124,9 +1121,9 @@ async function refreshExpenseHistory(force=false){
   refresh.disabled=true;
   if(expenseHistoryData===undefined)status.textContent='正在讀取帳目…';
   try{
-    const response=await fetch(expenseHistoryUrl,{credentials:'omit',cache:'no-store',signal:request.signal});
-    if(!response.ok)throw new Error('Expense list unavailable');
-    const rows=parseExpenseCsv(await response.text());
+    const result=await callServer('getExpenses',request.signal);
+    if(result.status!=='ok'||!Array.isArray(result.entries))throw new Error('Expense list unavailable');
+    const rows=result.entries.map(entry=>[...entry.values,entry]);
     if(request!==expenseHistoryRequest)return;
     const signature=JSON.stringify(rows);
     if(signature!==expenseHistoryData){
@@ -1157,16 +1154,80 @@ let expenseAvailable=false;
 let expenseSaving=false;
 let expenseDraft;
 get('expense-date').value=localDate;
+function expenseMayWrite(){
+  if(busy||!expenseAvailable)return false;
+  if(editPassword)return true;
+  get('edit-panel').open=true;
+  get('edit-panel').scrollIntoView({block:'nearest'});
+  get('edit-password').focus();
+  return false;
+}
+function resetExpenseEditor(){
+  expenseEditing=undefined;
+  expenseDraft=null;
+  expenseForm.reset();
+  get('expense-date').value=localDate;
+  get('expense-form-title').textContent='新增支出';
+  get('expense-submit').textContent='儲存支出';
+  get('expense-cancel').hidden=true;
+}
+get('expense-cancel').addEventListener('click',()=>{
+  resetExpenseEditor();
+  get('expense-add').open=false;
+  get('expense-status').textContent='';
+});
+function editExpenseRow(row){
+  if(!expenseMayWrite())return;
+  const meta=row[10];
+  expenseEditing={row:meta.row,revision:meta.revision};
+  const form=expenseForm.elements;
+  form.date.value=meta.date||expenseDateKey(row[0]);
+  form.category.value=row[1];
+  form.description.value=row[2];
+  form.payer.value=row[3];
+  form.amount.value=meta.amount;
+  form.currency.value=row[5];
+  form.yvonne.checked=row[8].toUpperCase()==='TRUE';
+  form.brian.checked=row[9].toUpperCase()==='TRUE';
+  get('expense-form-title').textContent='修改支出';
+  get('expense-submit').textContent='儲存修改';
+  get('expense-cancel').hidden=false;
+  get('expense-status').textContent='';
+  get('expense-add').open=true;
+  get('expense-add').scrollIntoView({block:'start'});
+  get('expense-description').focus();
+}
+async function deleteExpenseRow(row){
+  if(!expenseMayWrite()||!window.confirm('確定要刪除「'+row[2]+'」？'))return;
+  const historyStatus=get('expense-history-status');
+  const meta=row[10];
+  busy=true;
+  updateControls();
+  try{
+    const result=await callServer('deleteExpense',{row:meta.row,revision:meta.revision},editPassword);
+    if(result.status==='deleted'){
+      if(expenseEditing?.row===meta.row)resetExpenseEditor();
+      await refreshExpenseHistory(true);
+      historyStatus.textContent='已刪除支出。 '+historyStatus.textContent;
+    }else if(result.status==='conflict'){
+      await refreshExpenseHistory(true);
+      historyStatus.textContent='這筆支出已變動，請從更新後的清單確認。';
+    }else if(['unauthorized','rate_limited','unconfigured'].includes(result.status)){
+      editPassword='';
+      get('edit-panel').open=true;
+      historyStatus.textContent='目前無法驗證編輯密碼，請重新解鎖。';
+    }else historyStatus.textContent='暫時無法刪除支出。';
+  }catch{
+    historyStatus.textContent='連線中斷，請重新整理帳目確認結果。';
+  }finally{
+    busy=false;
+    updateControls();
+  }
+}
 expenseForm.addEventListener('submit',async event=>{
   event.preventDefault();
-  if(busy || !expenseAvailable)return;
+  if(!expenseMayWrite())return;
   const notice=get('expense-status');
-  if(!editPassword){
-    get('edit-panel').open=true;
-    get('edit-password').focus();
-    notice.textContent='請先解鎖，再儲存這筆支出。';
-    return;
-  }
   const values=new FormData(expenseForm);
   const entry={
     date:values.get('date'),category:values.get('category'),
@@ -1187,12 +1248,15 @@ expenseForm.addEventListener('submit',async event=>{
   updateControls();
   notice.textContent='正在儲存…';
   try{
-    const result=await callServer('recordExpense',{...entry,id:expenseDraft.id},editPassword);
+    const editing=expenseEditing;
+    const result=editing?await callServer('updateExpense',{...entry,...editing},editPassword):
+      await callServer('recordExpense',{...entry,id:expenseDraft.id},editPassword);
     if(result.status==='saved'){
+      if(editing)resetExpenseEditor();
       expenseDraft=null;
       get('expense-description').value='';
       get('expense-amount').value='';
-      notice.textContent='已記入試算表第 '+result.row+' 列。';
+      notice.textContent=editing?'已更新支出。':'已記入試算表第 '+result.row+' 列。';
       refreshExpenseHistory(true);
       return;
     }
@@ -1200,7 +1264,15 @@ expenseForm.addEventListener('submit',async event=>{
       editPassword='';
       get('edit-panel').open=true;
     }
+    if(result.status==='expense_removed'){
+      resetExpenseEditor();
+      refreshExpenseHistory(true);
+      notice.textContent='這筆支出已在其他裝置刪除。若要重新記帳，請填一筆新支出。';
+      return;
+    }
+    if(result.status==='conflict')refreshExpenseHistory(true);
     const messages={
+      conflict:'這筆支出已變動。請取消修改，從更新後的清單重新選取。',
       unauthorized:'編輯密碼已失效，請重新輸入。',
       rate_limited:'密碼錯誤次數過多，請稍後再試。',
       unconfigured:'編輯密碼尚未設定。',
