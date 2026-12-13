@@ -121,6 +121,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .expense-legend button[aria-pressed=true]{border-color:var(--green);background:#e7eddf}.expense-swatch{height:11px;border-radius:3px}
 #expense-chart-detail{border-top:1px solid var(--line);padding-top:8px}#expense-chart-detail h4{margin:0}
 .expense-date-totals{list-style:none;margin:5px 0;padding:0}.expense-date-totals li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-variant-numeric:tabular-nums}
+.expense-history-person{display:flex;align-items:center;gap:10px;margin:8px 0}.expense-history-person select{width:min(100%,200px);min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:4px 9px;font:inherit}
 </style>
 </head>
 <body>
@@ -281,6 +282,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
   <section class="expense-history" aria-labelledby="expense-history-title">
    <div class="expense-history-head"><h3 id="expense-history-title">已記錄支出</h3><button id="expense-history-refresh" type="button">重新整理</button></div>
    <label class="expense-history-date">明細日期 <input id="expense-history-date" type="date"></label>
+   <label class="expense-history-person">個人篩選 <select id="expense-person"><option value="">所有人</option><optgroup label="依付款人"><option value="pay-Yvonne">Yvonne 付款</option><option value="pay-Brian">Brian 付款</option><option value="pay-各自付">各自付</option></optgroup><optgroup label="依分攤人"><option value="split-8">Yvonne 分攤</option><option value="split-9">Brian 分攤</option></optgroup></select></label>
    <p id="expense-history-status" role="status"></p>
    <ul id="expense-history-list" class="expense-history-list"></ul>
   </section>
@@ -966,7 +968,7 @@ get('nearby-kinds').addEventListener('click',event=>{
 });
 
 
-const expenseHistoryUrl='https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/export?format=csv&gid=0&range=B20:I';
+const expenseHistoryUrl='https://docs.google.com/spreadsheets/d/12J-ZooXc4yS6HtH0FyW79KIUYn8XI4O9hfFfS8Ab8tg/export?format=csv&gid=0&range=B20:K';
 let expenseHistoryRequest;
 let expenseHistoryData;
 let expenseHistoryRows;
@@ -986,10 +988,10 @@ function parseExpenseCsv(csv){
       row=[];
     }
   }
-  if(offset!==csv.replace(/^\uFEFF/,'').length||rows.shift()?.join('|')!=='日期|支出類別|項目說明|付款人|原始金額|幣別|換算泰銖 (THB)|換算台幣 (TWD)'){
+  if(offset!==csv.replace(/^\uFEFF/,'').length||rows.shift()?.join('|')!=='日期|支出類別|項目說明|付款人|原始金額|幣別|換算泰銖 (THB)|換算台幣 (TWD)|Yvonne|Brian'){
     throw new Error('Unexpected expense data');
   }
-  return rows.filter(row=>row.length===8&&row[2].trim()&&row[4].trim()&&row[5].trim()).reverse();
+  return rows.filter(row=>row.length===10&&row[2].trim()&&row[4].trim()&&row[5].trim()).reverse();
 }
 function expenseDateKey(label){
   const match=/^(?:(\d{4})[/-])?(\d{1,2})[/-](\d{1,2})$/.exec(label.trim());
@@ -1017,10 +1019,16 @@ function summarizeExpenses(rows){
     unconverted
   };
 }
+function matchesExpensePerson(row, filter){
+  if(filter.startsWith('pay-'))return row[3].trim()===filter.slice(4);
+  if(filter.startsWith('split-'))return row[Number(filter.slice(6))]?.trim().toUpperCase()==='TRUE';
+  return true;
+}
 function renderExpenseDay(){
   if(!expenseHistoryRows)return;
   const date=get('expense-history-date').value;
-  const rows=expenseHistoryRows.filter(row=>expenseDateKey(row[0])===date);
+  const person=get('expense-person').value;
+  const rows=expenseHistoryRows.filter(row=>expenseDateKey(row[0])===date&&matchesExpensePerson(row,person));
   const items=rows.map(([date,category,description,payer,amount,currency])=>{
     const item=element('li');
     item.append(element('strong','expense-entry-label',description),
@@ -1029,7 +1037,7 @@ function renderExpenseDay(){
     return item;
   });
   get('expense-history-list').replaceChildren(...items);
-  get('expense-history-status').textContent=rows.length?'共 '+rows.length+' 筆':'這天沒有已記錄的支出。';
+  get('expense-history-status').textContent=rows.length?'共 '+rows.length+' 筆':person?'這天沒有符合篩選的支出。':'這天沒有已記錄的支出。';
 }
 const expenseColors=['#2e5b4c','#ab592d','#476e8f','#795374','#947123','#557367'];
 const ntAmount=new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',minimumFractionDigits:0,maximumFractionDigits:2});
@@ -1140,6 +1148,7 @@ async function refreshExpenseHistory(force=false){
 }
 get('expense-history-date').value=localDate;
 get('expense-history-date').addEventListener('change',renderExpenseDay);
+get('expense-person').addEventListener('change',renderExpenseDay);
 get('expense-history-refresh').addEventListener('click',()=>refreshExpenseHistory(true));
 window.setInterval(()=>{if(currentView==='expense'&&!document.hidden)refreshExpenseHistory();},30000);
 document.addEventListener('visibilitychange',()=>{if(currentView==='expense'&&!document.hidden)refreshExpenseHistory();});
